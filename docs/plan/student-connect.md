@@ -12,7 +12,7 @@ Contract: `docs/contracts/student-api.yaml` v1.0.0 (not changed here). Gaps: `do
 | Class list for login | `GET /student/tenants/{code}/classes` → `{classes:[{id,name}]}`; 404, 429 | ✅ |
 | Students of a class | `GET /student/classes/{classId}/students` → `{students:[{id,firstName,displayColor}]}`; 404, 429 | ✅ |
 | Picture-key login + lockout | `POST /student/login {classId,studentId,pictures[3]}` → `{token,expiresAt,student}`; 400, 401 `wrong_pictures`, 423 `locked`, 429 | ✅ (16 ids vs 9 in design → R-1) |
-| QR card login | not used: picture key only (decided 2026-11-14) | — |
+| QR card login | URL `?tenant&class&student`, child still taps pictures (Camera app or in-app Scan card) | ✅ (R-8) |
 | Lesson bundle | `GET /student/lesson` → `{material{id,title,steps[{text,hints}]}, teacherBlocks, blockVisibility, starterUrl, latestSave}`; 401, 404 `no_lesson` | ✅ (no word list → R-5) |
 | Load current work | `latestSave.url` in the lesson bundle (signed, 10 min) | ✅ |
 | Auto-save `.sb3` + thumbnail | `PUT /student/projects/current` multipart `project`, `thumbnail` → `{saveId,savedAt}`; 400, 401, 404 | ✅ (no material id → R-2, no step → R-3) |
@@ -32,7 +32,7 @@ packages/scratch-gui/src/codkid/
   api/           client.js (typed by JSDoc from the contract), errors.js, session.js (token)
   api/mock/      in-app mock that follows the contract (dev builds, ?codkidMock=1) + fixtures
   student-app/   root component: config → login → lesson → editor; logout
-  login/         S-01 screen, class modal, picture grid
+  login/         S-01 screen, class modal, picture grid, QR scanner
   pictures/      SVG asset files + id → asset map
   lesson/        lesson loader: bundle → project, block visibility, teacher blocks (API source)
   shell/         top bar, step card, My saves modal, toast
@@ -51,6 +51,7 @@ packages/scratch-gui/test/codkid-e2e/            Playwright tests + config
 | `src/playground/render-gui.jsx` | render `CodkidStudentApp` (which renders the GUI after login) instead of the plain GUI; drop the scratch.mit.edu logo link and `onbeforeunload` in student mode | ~10 |
 | `src/components/gui/gui.jsx` | optional `codkidTopBar` prop replaces `<MenuBar>`; optional `codkidStepCard` prop rendered under the stage | ~8 |
 | `src/containers/blocks.jsx` | install the input-help hook on the ScratchBlocks instance (1 call, 1 cleanup) | ~4 |
+| `package.json` (scratch-gui) | add `jsqr` (QR decode, Apache-2.0) | 1 |
 | root `package.json` | devDependency `@playwright/test`, script `test:e2e` | ~3 |
 
 No change to scratch-vm, scratch-render, scratch-blocks. Everything else uses public APIs:
@@ -62,7 +63,7 @@ and project-state actions (`requestProjectUpload` / `onLoadedProject`) — the s
 - `build/static/codkid-config.json` is fetched at start: `{ "apiBaseUrl": "http://localhost:3000", "tenantCode": null }`.
   One build works for every environment; deploys only replace this file.
 - Tenant (school) on a shared iPad, first match wins:
-  1. `?tenant=<code>` in the URL (a bookmark) → remembered in `localStorage`
+  1. `?tenant=<code>` in the URL (QR card or a bookmark) → remembered in `localStorage`
   2. remembered tenant in `localStorage`
   3. `tenantCode` in the config
   4. none → a "Set up this iPad" screen for the teacher (school code field, saved in `localStorage`).
@@ -111,7 +112,7 @@ and project-state actions (`requestProjectUpload` / `onLoadedProject`) — the s
 ## 9. Phases (one commit each)
 
 1. API client, session, config, mock
-2. Login screen (S-01) + pictures + Nunito
+2. Login screen (S-01) + pictures + Nunito + QR
 3. Lesson loading (S-02, S-03) + logout reset
 4. Editor shell: top bar, step card (S-06)
 5. Auto-save + offline queue + My saves (S-07)

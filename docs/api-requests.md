@@ -66,8 +66,10 @@ Status: **open** = not in the contract yet.
 - **Student app now:** no workaround in the app. On the iPad, use the mock API (`?codkidMock=1`)
   until the platform allows the origin.
 
-## R-8 QR login card — not used
+## R-8 QR login card — follows the contract (decided 2026-11-14)
 
-- The student app logs in with the 3-picture key only. It does not scan QR login cards
-  and ignores `class` / `student` in the URL. `?tenant=<code>` is still used to set up an iPad's school.
-- The QR card part of the contract description can stay; the student app just does not use it.
+- The card's QR opens the student app with `?tenant=<code>&class=<classId>&student=<studentId>`
+  (iPad Camera app, or **Scan card** inside the app). The app remembers the tenant for this iPad,
+  pre-selects the class and the name, and the child taps the 3 pictures. No other sign-in method.
+- Note: in-app scanning needs the camera, which browsers allow only on HTTPS (or localhost).
+  Production must be served over HTTPS.
