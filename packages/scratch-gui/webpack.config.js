@@ -140,7 +140,9 @@ const buildConfig = baseConfig.clone()
             guistandalone: './src/playground/standalone.jsx',
             blocksonly: './src/playground/blocks-only.jsx',
             compatibilitytesting: './src/playground/compatibility-testing.jsx',
-            player: './src/playground/player.jsx'
+            player: './src/playground/player.jsx',
+            // CodKid: the student app (login → lesson editor), served as student.html
+            student: './src/codkid/student-app/entry.jsx'
         },
         output: {
             path: path.resolve(__dirname, 'build'),
@@ -185,6 +187,13 @@ const buildConfig = baseConfig.clone()
         filename: 'player.html',
         template: 'src/playground/index.ejs',
         title: 'Scratch 3.0 GUI: Player Example'
+    }))
+    // CodKid: the student app page. index.html stays the upstream playground (upstream tests use it).
+    .addPlugin(new HtmlWebpackPlugin({
+        chunks: ['student'],
+        filename: 'student.html',
+        template: 'src/codkid/student-app/student.ejs',
+        title: 'CodKid Studio'
     }))
     .addPlugin(new CopyWebpackPlugin({
         patterns: [

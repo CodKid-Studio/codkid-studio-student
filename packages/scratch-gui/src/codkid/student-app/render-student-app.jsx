@@ -1,0 +1,55 @@
+/**
+ * Render the CodKid student app. The upstream GUI is shown only after login.
+ */
+import React from 'react';
+import ReactDOM from 'react-dom';
+
+import AppStateHOC from '../../lib/app-state-hoc.jsx';
+import GUI from '../../containers/gui.jsx';
+import {installFonts} from '../ui/fonts';
+import StudentApp from './student-app.jsx';
+import styles from './student-app.css';
+
+// Upstream features that are not for the student app are switched off with GUI props.
+const STUDENT_GUI_PROPS = {
+    backpackVisible: false,
+    canChangeLanguage: false,
+    canChangeTheme: false,
+    canCreateCopy: false,
+    canCreateNew: false,
+    canEditTitle: false,
+    canManageFiles: false,
+    canRemix: false,
+    canSave: false,
+    canShare: false,
+    enableCommunity: false,
+    hideTutorialProjects: true,
+    showComingSoon: false
+};
+
+export default appTarget => {
+    installFonts();
+    GUI.setAppElement(appTarget);
+    // No HashParserHOC: the student app never loads a project id from the URL hash.
+    const WrappedGui = AppStateHOC(GUI);
+
+    // A fresh page after logout: new VM and store, nothing of the previous child left.
+    const handleSignedOut = () => window.location.reload();
+
+    const renderEditor = () => (
+        <div className={styles.editor}>
+            <WrappedGui {...STUDENT_GUI_PROPS} />
+        </div>
+    );
+
+    /* eslint-disable react/jsx-no-bind */
+    ReactDOM.render(
+        <StudentApp
+            renderEditor={renderEditor}
+            search={window.location.search}
+            onSignedOut={handleSignedOut}
+        />,
+        appTarget
+    );
+    /* eslint-enable react/jsx-no-bind */
+};

@@ -1,0 +1,190 @@
+/*
+ * CodKid design tokens (docs/design/student-ui.md). Scoped to `.codkid` so the upstream editor
+ * keeps its own styles. Use the variables in CodKid components only.
+ */
+.codkid {
+    --navy: #16386B;
+    --teal: #1E8CAE;
+    --teal-d: #105A6E;
+    --teal-bg: #E3F1F5;
+    --teal-btn: #17758F;
+    --red: #E53935;
+    --red-ink: #A61D1D;
+    --green: #2E7D32;
+    --orange: #F57C00;
+    --ink: #1C2B45;
+    --ink-2: #4A5464;
+    --line: #E4E8EF;
+    --bg: #F4F6FA;
+    --sun: #FFF6E0;
+    --sun-line: #F2D68A;
+    --sun-ink: #5A4A1E;
+    --btn-line: #CBE2F2;
+    --btn-bg: #F4F8FA;
+    --font: 'Nunito', 'Hiragino Sans', system-ui, sans-serif;
+
+    font-family: var(--font);
+    color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.codkid button,
+.codkid input {
+    font-family: inherit;
+}
+
+.codkid :focus-visible {
+    outline: 3px solid var(--orange);
+    outline-offset: 2px;
+}
+
+/* Buttons: min 44px tap target, radius 12px. */
+.button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 2px solid var(--btn-line);
+    background: var(--btn-bg);
+    color: var(--navy);
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    touch-action: manipulation;
+}
+
+.button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.solid {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+}
+
+.go {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+}
+
+.teal {
+    background: var(--teal-btn);
+    border-color: var(--teal-btn);
+    color: #fff;
+}
+
+.warn {
+    background: #FBEAF0;
+    border-color: #F3C4D4;
+    color: var(--red-ink);
+}
+
+/* Logo: "Cod" + "Kid" + STUDIO pill. Never the upstream logo. */
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 900;
+    font-size: 24px;
+    letter-spacing: -0.5px;
+    color: #111;
+    white-space: nowrap;
+}
+
+.logo-kid {
+    color: var(--teal);
+}
+
+.logo-pill {
+    background: var(--navy);
+    color: #fff;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 3px 7px;
+    border-radius: 999px;
+}
+
+/* Modal */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(22, 56, 107, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+}
+
+.modal {
+    background: #fff;
+    border-radius: 22px;
+    width: 100%;
+    max-width: 560px;
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+    padding: 20px 22px 24px;
+    box-shadow: 0 18px 48px rgba(22, 56, 107, 0.25);
+}
+
+.modal-wide {
+    max-width: 1040px;
+}
+
+.modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.modal-title {
+    margin: 0;
+    color: var(--navy);
+    font-weight: 900;
+    font-size: 24px;
+}
+
+.close-button {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    border: 2px solid var(--btn-line);
+    background: var(--btn-bg);
+    color: var(--navy);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Toast */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    background: var(--navy);
+    color: #fff;
+    font-weight: 800;
+    font-size: 16px;
+    padding: 12px 20px;
+    border-radius: 14px;
+    z-index: 1100;
+    max-width: calc(100vw - 32px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .codkid * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
