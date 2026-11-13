@@ -61,8 +61,10 @@ const createMockServer = (options = {}) => {
     const storage = 'storage' in options ? options.storage :
         (typeof window === 'object' ? window.localStorage : null);
     const now = options.now || (() => Date.now());
-    const isOnline = options.isOnline ||
+    const browserOnline = options.isOnline ||
         (() => typeof navigator !== 'object' || navigator.onLine !== false);
+    let networkDown = false; // set by tests: the mock's "network" fails while the browser is online
+    const isOnline = () => !networkDown && browserOnline();
 
     const load = () => {
         try {
@@ -226,6 +228,14 @@ const createMockServer = (options = {}) => {
             if (url.indexOf(MOCK_ORIGIN) !== 0) return Promise.reject(new TypeError(`Mock: unknown URL ${url}`));
             const path = url.slice(MOCK_ORIGIN.length).split('?')[0];
             return Promise.resolve().then(() => route((init.method || 'GET').toUpperCase(), path, init));
+        },
+        /**
+         * Make every request fail like a network error (true) or work again (false).
+         * Browser tests use it where the browser's own offline mode cannot be used.
+         * @param {boolean} down - whether the network is down.
+         */
+        setNetworkDown: down => {
+            networkDown = !!down;
         },
         /** Forget all mock data (sessions, wrong tries, saves). */
         reset: () => {

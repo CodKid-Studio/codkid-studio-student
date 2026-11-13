@@ -14,6 +14,8 @@ import LessonProjectLoader from '../lesson/lesson-project-loader.jsx';
 import {Button, Logo, Toast} from '../ui/components.jsx';
 import ui from '../ui/tokens.css';
 import LessonPill from './lesson-pill.jsx';
+import MySaves from './my-saves.jsx';
+import SaveStatus from './save-status.jsx';
 import messages from './messages';
 import styles from './shell.css';
 
@@ -37,12 +39,13 @@ class StudentShell extends React.Component {
         this.setState({toast: message});
         this.toastTimer = setTimeout(() => this.setState({toast: null}), 4000);
     }
-    handleProjectLoaded (project) {
+    handleProjectLoaded (project, vm) {
         this.setState({loaded: !!project, failed: !project});
-        if (this.props.onProjectLoaded) this.props.onProjectLoaded(project);
+        // Auto-save starts only after the lesson's project is in the VM.
+        if (project) this.props.saveSession.attach(vm, this.props.stepStore);
     }
     render () {
-        const {lesson, projects, student, stepStore, onSignOut, right} = this.props;
+        const {lesson, projects, saveSession, student, stepStore, onSignOut} = this.props;
         return (
             <div className={ui.codkid}>
                 <header
@@ -57,7 +60,8 @@ class StudentShell extends React.Component {
                         />
                     </div>
                     <div className={styles.right}>
-                        {right}
+                        <SaveStatus session={saveSession} />
+                        <MySaves session={saveSession} />
                         <span className={styles.avatar}>
                             <span
                                 aria-hidden="true"
@@ -105,10 +109,14 @@ StudentShell.propTypes = {
     lesson: PropTypes.shape({
         material: PropTypes.shape({title: PropTypes.string.isRequired}).isRequired
     }).isRequired,
-    onProjectLoaded: PropTypes.func,
     onSignOut: PropTypes.func.isRequired,
     projects: PropTypes.arrayOf(PropTypes.object).isRequired,
-    right: PropTypes.node,
+    saveSession: PropTypes.shape({
+        attach: PropTypes.func.isRequired,
+        getStatus: PropTypes.func.isRequired,
+        listHistory: PropTypes.func.isRequired,
+        subscribeStatus: PropTypes.func.isRequired
+    }).isRequired,
     stepStore: PropTypes.shape({subscribe: PropTypes.func.isRequired}).isRequired,
     student: PropTypes.shape({
         displayColor: PropTypes.string,

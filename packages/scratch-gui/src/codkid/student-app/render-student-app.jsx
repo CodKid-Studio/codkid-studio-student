@@ -41,7 +41,7 @@ export default appTarget => {
     const handleSignedOut = () => window.location.reload();
 
     const stepStores = {};
-    const renderEditor = ({lesson, projects, student, onSignOut}) => {
+    const renderEditor = ({lesson, projects, saveSession, student, onSignOut}) => {
         // One step store per student + material, however often this renders.
         const stepKey = `${student.id}:${lesson.material.id}`;
         if (!stepStores[stepKey]) {
@@ -61,6 +61,7 @@ export default appTarget => {
                         <StudentShell
                             lesson={lesson}
                             projects={projects}
+                            saveSession={saveSession}
                             stepStore={stepStore}
                             student={student}
                             onSignOut={onSignOut}

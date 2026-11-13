@@ -68,7 +68,7 @@ class LessonProjectLoader extends React.Component {
             if (success) this.props.setTitle(this.props.title);
             this.props.loaded(LoadingState.LOADING_VM_FILE_UPLOAD, success);
             this.props.closeLoading();
-            this.props.onDone(success ? projects[index] : null);
+            this.props.onDone(success ? projects[index] : null, vm);
         });
     }
     render () {

@@ -11,6 +11,7 @@ import React from 'react';
 import {IntlProvider} from 'react-intl';
 
 import {createAppApiClient, createSession} from '../api';
+import {createSaveSession} from '../autosave/save-session';
 import {loadRuntimeConfig, readQrParams, rememberTenant, resolveTenant} from '../config/runtime-config';
 import LessonGate from '../lesson/lesson-gate.jsx';
 import {closeLessonSession} from '../lesson/lesson-session';
@@ -99,15 +100,35 @@ class StudentApp extends React.Component {
         if (this.state.phase === 'editor') this.handleSignOut();
     }
     handleSignOut () {
-        // Clear everything of this child: lesson blocks, teacher blocks, session. The page then
-        // reloads (onSignedOut), which also resets the project and the VM.
+        if (this.signingOut) return;
+        this.signingOut = true;
+        // Save what is not saved yet (to this iPad first, then the API), then clear everything of
+        // this child: lesson blocks, teacher blocks, session. The page then reloads
+        // (onSignedOut), which also resets the project and the VM.
+        const saved = this.saveSession ? this.saveSession.flush('logout') : Promise.resolve();
+        saved.then(() => this.finishSignOut());
+    }
+    finishSignOut () {
+        if (this.saveSession) this.saveSession.detach();
+        this.saveSession = null;
         closeLessonSession();
         if (this.session) this.session.clear();
         if (this.props.onSignedOut) {
             this.props.onSignedOut();
             return;
         }
+        this.signingOut = false;
         this.setState(state => ({phase: 'login', card: null, loginKey: state.loginKey + 1}));
+    }
+    getSaveSession () {
+        const session = this.session.get();
+        if (!session) return null;
+        if (!this.saveSession) {
+            this.saveSession = this.props.createSaveSession ?
+                this.props.createSaveSession({client: this.client, student: session.student}) :
+                createSaveSession({client: this.client, student: session.student});
+        }
+        return this.saveSession;
     }
     renderLessonEditor ({lesson, projects}) {
         const session = this.session.get();
@@ -116,6 +137,7 @@ class StudentApp extends React.Component {
             client: this.client,
             lesson,
             projects,
+            saveSession: this.getSaveSession(),
             session: this.session,
             student: session.student,
             onSignOut: this.handleSignOut
@@ -148,6 +170,7 @@ class StudentApp extends React.Component {
             return (
                 <LessonGate
                     client={this.client}
+                    prepareProjects={this.getSaveSession().prepareProjects}
                     renderEditor={this.renderLessonEditor}
                     onSignOut={this.handleSignOut}
                 />
@@ -175,6 +198,7 @@ class StudentApp extends React.Component {
 
 StudentApp.propTypes = {
     client: PropTypes.object, // for tests
+    createSaveSession: PropTypes.func, // for tests
     loadConfig: PropTypes.func, // for tests
     onSignedOut: PropTypes.func, // e.g. reload the page for a fresh editor
     renderEditor: PropTypes.func.isRequired,
