@@ -122,3 +122,23 @@ and project-state actions (`requestProjectUpload` / `onLoadedProject`) — the s
 ## 10. Mock test logins (`?codkidMock=1`)
 
 Tenant `demo`, class "Class 3A": Aiko = star · fish · sun, Ben = apple · rocket · moon, Leo = always locked.
+
+## 11. Decisions made while building (2026-11-14)
+
+- **Own page `student.html`** (new webpack entry `src/codkid/student-app/entry.jsx`) instead of changing
+  `index.html`: CI runs the upstream Selenium tests against `build/index.html`, which must stay the
+  upstream playground. Deploy `student.html` as the site's start page.
+- **No upstream default project**: the student app has no `HashParserHOC`, so the GUI stays in
+  `NOT_LOADED` and the lesson project is the first project loaded (same path as the file uploader).
+  A cover hides the editor until then.
+- **Top bar height**: the upstream body expects a 3rem menu bar; `shell/shell.css` resizes it for the
+  64px CodKid bar with an attribute selector instead of editing upstream CSS.
+- **Input help** wraps `showEditor_` of plain `FieldNumber` / `FieldTextInput` on touch only, and only
+  after `enableInputHelp()` (student app). ⌫ removes one character; a quick value replaces the number.
+- **Browser tests, WebKit offline**: Playwright's WebKit offline mode also blocks reading Blobs, which a
+  real offline iPad can do, so on WebKit the tests cut the mock API's network instead
+  (`codkidMockServer.setNetworkDown`). Chromium uses the browser's offline mode.
+
+Final upstream changes: `webpack.config.js` (+9), `components/gui/gui.jsx` (+8/−2),
+`containers/blocks.jsx` (+4), `package.json` of scratch-gui (+1 `jsqr`), root `package.json`
+(+1 script, +1 dev dependency).

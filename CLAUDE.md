@@ -31,6 +31,11 @@ npm run build:deps    # once after install, and again after changing svg-rendere
 npm start             # = npm start -w @scratch/scratch-gui
 ```
 
+The student app is `http://localhost:8601/student.html` (`index.html` stays the upstream playground).
+Dev builds accept `?codkidMock=1` (in-app mock API, test logins in
+`packages/scratch-gui/src/codkid/api/mock/fixtures.js`). The API URL comes from
+`packages/scratch-gui/static/codkid-config.json` at runtime.
+
 `build:deps` runs `npm run build -w` for `@scratch/scratch-svg-renderer`, `@scratch/scratch-render`
 and `@scratch/scratch-vm`, in that order. Both `build:deps` and `start` are CodKid additions to
 the root package.json.
@@ -68,6 +73,14 @@ npx tap --no-coverage --grep=toBoolean test/unit/util_cast.js   # one test by na
 
 # scratch-gui
 npx jest test/unit/reducers/mode-reducer.test.js -t '<test name>'
+```
+
+CodKid browser tests (Playwright, Chromium + WebKit, iPad landscape; mock API; the real-API smoke test
+skips itself when `http://localhost:3000` is down):
+
+```sh
+npx playwright install chromium webkit   # once
+npm run test:e2e                         # from the root; starts or reuses the dev server on :8601
 ```
 
 Test environment requirements:
@@ -205,7 +218,7 @@ Mostly JS/JSX; TypeScript appears only at API seams (`src/index.ts`, `src/reduce
 - `project-fetcher-hoc` fetches projects and assets from `projects.scratch.mit.edu` /
   `assets.scratch.mit.edu`.
 - The libraries use `cdn.assets.scratch.mit.edu`.
-- There is no CodKid-specific code in `packages/` yet.
+- CodKid code lives in `packages/scratch-gui/src/codkid/` (and `packages/scratch-vm/src/codkid/`).
 
 ### Upstream scripts and workflows — do not run
 
