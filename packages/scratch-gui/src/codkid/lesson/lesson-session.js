@@ -8,6 +8,7 @@
  */
 import log from '../../lib/log';
 import {setBlockVisibility} from '../block-visibility';
+import {setInputHelpWords} from '../input-help/index.jsx';
 import {loadTeacherBlocks, setTeacherBlockSource, unloadTeacherBlocks} from '../teacher-blocks';
 
 /**
@@ -40,6 +41,8 @@ const openLessonSession = (bundle, client) => {
     if (!setBlockVisibility(typeof bundle.blockVisibility === 'undefined' ? null : bundle.blockVisibility)) {
         log.warn('CodKid lesson: the block visibility config is not valid; showing all blocks');
     }
+    // Word picker words: from the lesson when the API sends them (docs/api-requests.md R-5).
+    setInputHelpWords(bundle.material.words);
     setTeacherBlockSource(createLessonApiSource(bundle, client));
     return loadTeacherBlocks({lessonId: bundle.material.id});
 };
@@ -51,6 +54,7 @@ const closeLessonSession = () => {
     setBlockVisibility(null);
     unloadTeacherBlocks();
     setTeacherBlockSource(null);
+    setInputHelpWords(null);
 };
 
 /**

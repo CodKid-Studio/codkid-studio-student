@@ -22,6 +22,7 @@ import defineDynamicBlock from '../lib/define-dynamic-block';
 import {getBlockVisibility, subscribeBlockVisibility} from '../codkid/block-visibility/config-store';
 import {installDynamicCategoryFilter} from '../codkid/block-visibility/dynamic-categories';
 import {connectTeacherBlocksToVM} from '../codkid/teacher-blocks/connect-vm'; // CodKid: teacher blocks
+import {installInputHelp} from '../codkid/input-help/index.jsx'; // CodKid: input help (S-05)
 import {DEFAULT_THEME, getColorsForTheme, themeMap} from '../lib/themes';
 import {injectExtensionBlockTheme, injectExtensionCategoryTheme} from '../lib/themes/blockHelpers';
 
@@ -110,6 +111,8 @@ class Blocks extends React.Component {
             {rtl: this.props.isRtl, toolbox: this.props.toolboxXML, colours: getColorsForTheme(this.props.theme)}
         );
         this.workspace = this.ScratchBlocks.inject(this.blocks, workspaceConfig);
+        // CodKid: number pad / word picker on touch (student app only; no-op otherwise)
+        this.uninstallCodkidInputHelp = installInputHelp(this.ScratchBlocks);
 
         // CodKid: filter Variables / My Blocks and follow lesson config changes. If a config was set
         // before mount, refresh now (this also re-runs the dynamic categories through the filter).
@@ -210,6 +213,7 @@ class Blocks extends React.Component {
         this.detachVM();
         this.unsubscribeCodkidVisibility(); // CodKid: block visibility
         this.uninstallCodkidDynamicFilter(); // CodKid: block visibility
+        this.uninstallCodkidInputHelp(); // CodKid: input help
         this.workspace.dispose();
         clearTimeout(this.toolboxUpdateTimeout);
 

@@ -1,0 +1,134 @@
+/* Input help popovers (S-05), docs/design/student-ui.md "Popovers". */
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(22, 56, 107, 0.12);
+}
+
+.popover {
+    position: fixed;
+    z-index: 2001;
+    width: 236px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 12px 36px rgba(22, 56, 107, 0.28);
+    padding: 12px;
+    box-sizing: border-box;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.title {
+    margin: 0 0 8px;
+    font-weight: 900;
+    font-size: 16px;
+    color: var(--navy);
+}
+
+.display {
+    min-height: 44px;
+    border: 3px solid var(--orange);
+    border-radius: 12px;
+    padding: 6px 10px;
+    font-weight: 900;
+    font-size: 22px;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    overflow-wrap: anywhere;
+    margin-bottom: 8px;
+    box-sizing: border-box;
+}
+
+.display-text {
+    justify-content: flex-start;
+    font-size: 18px;
+}
+
+.chips {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.chip {
+    min-height: 44px;
+    border-radius: 10px;
+    border: 2px solid var(--btn-line);
+    background: var(--teal-bg);
+    color: var(--teal-d);
+    font-weight: 900;
+    font-size: 15px;
+    padding: 0;
+    cursor: pointer;
+}
+
+.keys {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.key {
+    min-height: 44px;
+    border-radius: 12px;
+    border: 2px solid var(--btn-line);
+    background: var(--btn-bg);
+    color: var(--navy);
+    font-weight: 900;
+    font-size: 20px;
+    padding: 0;
+    cursor: pointer;
+}
+
+.key:disabled {
+    visibility: hidden;
+}
+
+.ok {
+    grid-column: span 2;
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+}
+
+.ok:disabled {
+    visibility: visible;
+    opacity: 0.45;
+}
+
+.words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 220px;
+    overflow: auto;
+    margin-bottom: 8px;
+}
+
+.word {
+    min-height: 44px;
+    border-radius: 12px;
+    border: 2px solid var(--btn-line);
+    background: var(--btn-bg);
+    color: var(--navy);
+    font-weight: 800;
+    font-size: 15px;
+    padding: 0 10px;
+    cursor: pointer;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+}
+
+.type-it {
+    margin-top: 8px;
+    width: 100%;
+}

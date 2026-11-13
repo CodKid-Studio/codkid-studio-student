@@ -10,6 +10,7 @@ import GUI from '../../containers/gui.jsx';
 import StepCard from '../shell/step-card.jsx';
 import {createStepStore} from '../shell/step-store';
 import StudentShell from '../shell/student-shell.jsx';
+import {enableInputHelp} from '../input-help/index.jsx';
 import {installFonts} from '../ui/fonts';
 import StudentApp from './student-app.jsx';
 import styles from './student-app.css';
@@ -33,6 +34,7 @@ const STUDENT_GUI_PROPS = {
 
 export default appTarget => {
     installFonts();
+    enableInputHelp();
     GUI.setAppElement(appTarget);
     // No HashParserHOC: the student app never loads a project id from the URL hash.
     const WrappedGui = AppStateHOC(GUI);
