@@ -1,11 +1,13 @@
 /**
  * Render the CodKid student app. The upstream GUI is shown only after login.
  */
+import classNames from 'classnames';
 import React from 'react';
 import ReactDOM from 'react-dom';
 
 import AppStateHOC from '../../lib/app-state-hoc.jsx';
 import GUI from '../../containers/gui.jsx';
+import StudentShell from '../shell/student-shell.jsx';
 import {installFonts} from '../ui/fonts';
 import StudentApp from './student-app.jsx';
 import styles from './student-app.css';
@@ -36,9 +38,20 @@ export default appTarget => {
     // A fresh page after logout: new VM and store, nothing of the previous child left.
     const handleSignedOut = () => window.location.reload();
 
-    const renderEditor = () => (
-        <div className={styles.editor}>
-            <WrappedGui {...STUDENT_GUI_PROPS} />
+    const renderEditor = ({lesson, projects, student, onSignOut}) => (
+        // `codkid-editor` is a global class: shell.css resizes the upstream body under it.
+        <div className={classNames(styles.editor, 'codkid-editor')}>
+            <WrappedGui
+                {...STUDENT_GUI_PROPS}
+                codkidShell={
+                    <StudentShell
+                        lesson={lesson}
+                        projects={projects}
+                        student={student}
+                        onSignOut={onSignOut}
+                    />
+                }
+            />
         </div>
     );
 

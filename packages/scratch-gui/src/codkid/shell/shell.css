@@ -1,0 +1,223 @@
+/* Editor shell around the upstream editor (docs/design/student-ui.md "Screen 2"). */
+
+/*
+ * The upstream body sizes itself for a 3rem menu bar (gui.css `.body-wrapper`). The CodKid top bar
+ * is 64px, so the body is resized here instead of changing the upstream CSS. The selector matches
+ * the CSS-module class name `gui_body-wrapper_<hash>` (localIdentName `[name]_[local]_[hash]`).
+ */
+:global(.codkid-editor) [class*='gui_body-wrapper_'] {
+    height: calc(100% - 64px);
+}
+
+.top-bar {
+    position: relative;
+    z-index: 20;
+    height: 64px;
+    background: #fff;
+    border-bottom: 2px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+    box-sizing: border-box;
+}
+
+.left,
+.right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+}
+
+.middle {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+}
+
+.lesson-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg);
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 14px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.lesson-title {
+    font-weight: 900;
+    font-size: 16px;
+    color: var(--navy);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.step-dots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+}
+
+.step-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: #CBD2DC;
+}
+
+.step-dot-done {
+    background: var(--teal);
+}
+
+.step-dot-current {
+    width: 20px;
+    background: var(--orange);
+}
+
+.step-count {
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--ink-2);
+    white-space: nowrap;
+    flex: none;
+}
+
+.save-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 900;
+    font-size: 15px;
+    color: var(--ink-2);
+    white-space: nowrap;
+    min-width: 92px;
+}
+
+.save-status-saved {
+    color: var(--green);
+}
+
+.save-status-local {
+    color: #8B5A00;
+}
+
+.save-status-error {
+    color: var(--red-ink);
+}
+
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 900;
+    font-size: 15px;
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.avatar-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 17px;
+}
+
+.cover {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 24px;
+    color: var(--navy);
+}
+
+/* Step card (S-06) */
+.step-card {
+    margin: 8px 0;
+    background: var(--sun);
+    border: 3px solid var(--sun-line);
+    border-radius: 16px;
+    padding: 10px 12px 12px;
+    color: var(--sun-ink);
+    flex: none;
+    max-height: 40vh;
+    overflow: auto;
+}
+
+.step-label {
+    font-weight: 900;
+    font-size: 13px;
+    color: #8B5A00;
+    text-transform: none;
+    margin: 0 0 4px;
+}
+
+.step-text {
+    font-weight: 900;
+    font-size: 19px;
+    color: var(--ink);
+    margin: 0 0 8px;
+    line-height: 1.25;
+}
+
+.step-hint {
+    background: #fff;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+    margin: 0 0 8px;
+}
+
+.step-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.save-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.save-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 2px solid var(--line);
+    padding: 10px 2px;
+    font-weight: 800;
+    font-size: 16px;
+}
+
+.save-tag {
+    background: var(--teal-bg);
+    color: var(--teal-d);
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 13px;
+    font-weight: 900;
+}
+
+.empty {
+    font-weight: 800;
+    color: var(--ink-2);
+}

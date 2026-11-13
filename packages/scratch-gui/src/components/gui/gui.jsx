@@ -86,6 +86,8 @@ const GUIComponent = props => {
         canShare,
         canUseCloud,
         children,
+        codkidShell, // CodKid: student top bar (replaces the menu bar) + lesson controllers
+        codkidStepCard, // CodKid: step guide card under the stage (S-06)
         connectionModalVisible,
         costumeLibraryVisible,
         costumesTabVisible,
@@ -250,7 +252,8 @@ const GUIComponent = props => {
                         onRequestClose={onRequestCloseBackdropLibrary}
                     />
                 ) : null}
-                <MenuBar
+                {/* CodKid: the student app shows its own top bar instead of the upstream menu bar */}
+                {codkidShell || <MenuBar
                     accountNavOpen={accountNavOpen}
                     authorId={authorId}
                     authorThumbnailUrl={authorThumbnailUrl}
@@ -285,7 +288,7 @@ const GUIComponent = props => {
                     userOwnsProject={userOwnsProject}
                     username={username}
                     accountMenuOptions={accountMenuOptions}
-                />
+                />}
                 <Box className={styles.bodyWrapper}>
                     <Box className={styles.flexWrapper}>
                         <Box className={styles.editorWrapper}>
@@ -405,6 +408,7 @@ const GUIComponent = props => {
                                 stageSize={stageSize}
                                 vm={vm}
                             />
+                            {codkidStepCard /* CodKid: step guide (S-06) */}
                             <Box className={styles.targetWrapper}>
                                 <TargetPane
                                     stageSize={stageSize}
@@ -447,6 +451,8 @@ GUIComponent.propTypes = {
     canUseCloud: PropTypes.bool,
     cardsVisible: PropTypes.bool,
     children: PropTypes.node,
+    codkidShell: PropTypes.node, // CodKid
+    codkidStepCard: PropTypes.node, // CodKid
     costumeLibraryVisible: PropTypes.bool,
     costumesTabVisible: PropTypes.bool,
     debugModalVisible: PropTypes.bool,

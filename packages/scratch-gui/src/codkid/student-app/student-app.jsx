@@ -1,5 +1,6 @@
 /**
- * CodKid student app root: runtime config → (set up this iPad) → login (S-01) → editor.
+ * CodKid student app root: runtime config → (set up this iPad) → login (S-01) → lesson (S-02, S-03)
+ * → editor.
  *
  * The editor itself (the upstream GUI) is rendered by `renderEditor`, given by the entry point,
  * so this component does not import the GUI and stays easy to test.
@@ -11,6 +12,8 @@ import {IntlProvider} from 'react-intl';
 
 import {createAppApiClient, createSession} from '../api';
 import {loadRuntimeConfig, readQrParams, rememberTenant, resolveTenant} from '../config/runtime-config';
+import LessonGate from '../lesson/lesson-gate.jsx';
+import {closeLessonSession} from '../lesson/lesson-session';
 import LoginScreen from '../login/login-screen.jsx';
 import TenantSetup from '../login/tenant-setup.jsx';
 import ui from '../ui/tokens.css';
@@ -45,7 +48,7 @@ class StudentApp extends React.Component {
         };
         [
             'handleSignedIn', 'handleCard', 'handleTenant', 'handleUnknownTenant',
-            'handleUnauthorized', 'handleSignOut'
+            'handleUnauthorized', 'handleSignOut', 'renderLessonEditor'
         ].forEach(name => {
             this[name] = this[name].bind(this);
         });
@@ -96,12 +99,27 @@ class StudentApp extends React.Component {
         if (this.state.phase === 'editor') this.handleSignOut();
     }
     handleSignOut () {
+        // Clear everything of this child: lesson blocks, teacher blocks, session. The page then
+        // reloads (onSignedOut), which also resets the project and the VM.
+        closeLessonSession();
         if (this.session) this.session.clear();
         if (this.props.onSignedOut) {
             this.props.onSignedOut();
             return;
         }
         this.setState(state => ({phase: 'login', card: null, loginKey: state.loginKey + 1}));
+    }
+    renderLessonEditor ({lesson, projects}) {
+        const session = this.session.get();
+        if (!session) return null;
+        return this.props.renderEditor({
+            client: this.client,
+            lesson,
+            projects,
+            session: this.session,
+            student: session.student,
+            onSignOut: this.handleSignOut
+        });
     }
     renderPhase () {
         const {phase, tenant, card, unknownTenant, loginKey} = this.state;
@@ -127,11 +145,13 @@ class StudentApp extends React.Component {
                 />
             );
         case 'editor':
-            return this.props.renderEditor({
-                client: this.client,
-                session: this.session,
-                onSignOut: this.handleSignOut
-            });
+            return (
+                <LessonGate
+                    client={this.client}
+                    renderEditor={this.renderLessonEditor}
+                    onSignOut={this.handleSignOut}
+                />
+            );
         default:
             return (
                 <div
