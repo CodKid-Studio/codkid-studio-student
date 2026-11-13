@@ -7,6 +7,8 @@ import ReactDOM from 'react-dom';
 
 import AppStateHOC from '../../lib/app-state-hoc.jsx';
 import GUI from '../../containers/gui.jsx';
+import StepCard from '../shell/step-card.jsx';
+import {createStepStore} from '../shell/step-store';
 import StudentShell from '../shell/student-shell.jsx';
 import {installFonts} from '../ui/fonts';
 import StudentApp from './student-app.jsx';
@@ -38,22 +40,37 @@ export default appTarget => {
     // A fresh page after logout: new VM and store, nothing of the previous child left.
     const handleSignedOut = () => window.location.reload();
 
-    const renderEditor = ({lesson, projects, student, onSignOut}) => (
-        // `codkid-editor` is a global class: shell.css resizes the upstream body under it.
-        <div className={classNames(styles.editor, 'codkid-editor')}>
-            <WrappedGui
-                {...STUDENT_GUI_PROPS}
-                codkidShell={
-                    <StudentShell
-                        lesson={lesson}
-                        projects={projects}
-                        student={student}
-                        onSignOut={onSignOut}
-                    />
-                }
-            />
-        </div>
-    );
+    const stepStores = {};
+    const renderEditor = ({lesson, projects, student, onSignOut}) => {
+        // One step store per student + material, however often this renders.
+        const stepKey = `${student.id}:${lesson.material.id}`;
+        if (!stepStores[stepKey]) {
+            stepStores[stepKey] = createStepStore({
+                steps: lesson.material.steps,
+                studentId: student.id,
+                materialId: lesson.material.id
+            });
+        }
+        const stepStore = stepStores[stepKey];
+        return (
+            // `codkid-editor` is a global class: shell.css resizes the upstream body under it.
+            <div className={classNames(styles.editor, 'codkid-editor')}>
+                <WrappedGui
+                    {...STUDENT_GUI_PROPS}
+                    codkidShell={
+                        <StudentShell
+                            lesson={lesson}
+                            projects={projects}
+                            stepStore={stepStore}
+                            student={student}
+                            onSignOut={onSignOut}
+                        />
+                    }
+                    codkidStepCard={<StepCard store={stepStore} />}
+                />
+            </div>
+        );
+    };
 
     /* eslint-disable react/jsx-no-bind */
     ReactDOM.render(

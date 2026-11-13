@@ -11,23 +11,38 @@ import {FormattedMessage} from 'react-intl';
 
 import {initialOf, textColorOn} from '../login/login-logic';
 import LessonProjectLoader from '../lesson/lesson-project-loader.jsx';
-import {Button, Logo} from '../ui/components.jsx';
+import {Button, Logo, Toast} from '../ui/components.jsx';
 import ui from '../ui/tokens.css';
+import LessonPill from './lesson-pill.jsx';
 import messages from './messages';
 import styles from './shell.css';
 
 class StudentShell extends React.Component {
     constructor (props) {
         super(props);
-        this.state = {loaded: false, failed: false};
+        this.state = {loaded: false, failed: false, toast: null};
         this.handleProjectLoaded = this.handleProjectLoaded.bind(this);
+    }
+    componentDidMount () {
+        this.unsubscribeSteps = this.props.stepStore.subscribe((step, reason) => {
+            if (reason === 'done') this.showToast(messages.greatJob);
+        });
+    }
+    componentWillUnmount () {
+        this.unsubscribeSteps();
+        clearTimeout(this.toastTimer);
+    }
+    showToast (message) {
+        clearTimeout(this.toastTimer);
+        this.setState({toast: message});
+        this.toastTimer = setTimeout(() => this.setState({toast: null}), 4000);
     }
     handleProjectLoaded (project) {
         this.setState({loaded: !!project, failed: !project});
         if (this.props.onProjectLoaded) this.props.onProjectLoaded(project);
     }
     render () {
-        const {lesson, projects, student, onSignOut, middle, right} = this.props;
+        const {lesson, projects, student, stepStore, onSignOut, right} = this.props;
         return (
             <div className={ui.codkid}>
                 <header
@@ -36,11 +51,10 @@ class StudentShell extends React.Component {
                 >
                     <div className={styles.left}><Logo /></div>
                     <div className={styles.middle}>
-                        {middle || (
-                            <div className={styles.lessonPill}>
-                                <span className={styles.lessonTitle}>{lesson.material.title}</span>
-                            </div>
-                        )}
+                        <LessonPill
+                            store={stepStore}
+                            title={lesson.material.title}
+                        />
                     </div>
                     <div className={styles.right}>
                         {right}
@@ -77,6 +91,9 @@ class StudentShell extends React.Component {
                         <FormattedMessage {...(this.state.failed ? messages.loadFailed : messages.opening)} />
                     </div>
                 )}
+                {this.state.toast ? (
+                    <Toast><FormattedMessage {...this.state.toast} /></Toast>
+                ) : null}
                 {this.props.children}
             </div>
         );
@@ -88,11 +105,11 @@ StudentShell.propTypes = {
     lesson: PropTypes.shape({
         material: PropTypes.shape({title: PropTypes.string.isRequired}).isRequired
     }).isRequired,
-    middle: PropTypes.node,
     onProjectLoaded: PropTypes.func,
     onSignOut: PropTypes.func.isRequired,
     projects: PropTypes.arrayOf(PropTypes.object).isRequired,
     right: PropTypes.node,
+    stepStore: PropTypes.shape({subscribe: PropTypes.func.isRequired}).isRequired,
     student: PropTypes.shape({
         displayColor: PropTypes.string,
         firstName: PropTypes.string.isRequired
