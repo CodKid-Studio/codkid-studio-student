@@ -1,3 +1,89 @@
+# CodKid Studio — 生徒アプリ
+
+このリポジトリは CodKid Studio の生徒アプリです（scratch-editor のフォーク）。
+仕様は [docs/student-app-spec.md](docs/student-app-spec.md)、開発の手順は [CLAUDE.md](CLAUDE.md) にあります。
+このセクションの下は、アップストリームの README です。
+
+## 生徒アプリの試し方
+
+### 起動する
+
+リポジトリのルートで実行します。
+
+```sh
+nvm use               # .nvmrc の Node に切り替える
+npm run build:deps    # インストール後に一度だけ（svg-renderer / render / vm を変えたときも）
+npm start             # 開発サーバー: http://localhost:8601
+```
+
+生徒アプリは `student.html` です。`index.html` はアップストリームの画面のままです。
+
+### Mac のブラウザで試す（モック API）
+
+<http://localhost:8601/student.html?codkidMock=1&tenant=demo>
+
+`?codkidMock=1` を付けると、アプリ内のモック API を使います（開発ビルドだけ）。
+テスト用ログインは次のとおりです（データは `packages/scratch-gui/src/codkid/api/mock/fixtures.js`）。
+
+| 生徒 | クラス | 絵キー | 確認できること |
+|---|---|---|---|
+| Aiko | Class 3A | star → fish → sun | 通常のログインとレッスン |
+| Ben | Class 3A | apple → rocket → moon | 別の生徒の作品が混ざらないこと |
+| Chloe | Class 3A | cat → dog → ball | 通常のログイン |
+| Leo | Class 3A | — | ロック（「Please ask your teacher.」） |
+| Mia | Class 3B | tree → flower → car | レッスン未開始（「Wait for your teacher.」） |
+
+確認の流れ（例）：
+
+1. Aiko で、わざと違う絵キーを入れます。カードが揺れて「Not this key. Try again!」が出ます。
+2. 正しい絵キーでログインします。ブロックはレッスン用のものだけになり、「Lesson」カテゴリに先生ブロック（Walk など）が出ます。
+3. ステップカードの Next / Back を押します。上部の点（ステップの位置）が進みます。
+4. ブロックを置きます。約 3 秒後に保存状態が「Saved」になります。ページを再読み込みしても、作品と同じステップが戻ります。
+5. オフラインを試します。開発者ツールの Network を「Offline」にして変更すると「Saved on this iPad」になります。Online に戻すと自動で送られます。
+6. 数字やテキストの入力をタップすると、テンキーやワードピッカーが出ます。
+   - タッチ操作のときだけ出ます。Mac では開発者ツールのデバイスモード（iPad）で試してください。
+   - 「Type it」を押すと通常のキーボード入力になります。
+7. My saves で保存履歴を見て、Log out でログイン画面に戻ります。
+
+QR カードと同じ動きは、次の URL で試せます。クラスと名前が選ばれた状態で開きます。
+
+<http://localhost:8601/student.html?codkidMock=1&tenant=demo&class=c3a00000-0000-4000-8000-000000000001&student=a1000000-0000-4000-8000-000000000002>
+
+モックのデータを最初の状態に戻すには、ブラウザのコンソールで `codkidMockServer.reset()` を実行します。
+
+### iPad で試す（Mac と同じ Wi-Fi）
+
+iPad の Safari で `http://<MacのIPアドレス>:8601/student.html?codkidMock=1&tenant=demo` を開きます。
+Mac の IP アドレスは `ipconfig getifaddr en0` で確認できます（ネットワークが変わると変わります）。
+
+- iPad では本物の API は使えません。API 側が `http://localhost:8601` からの通信しか許可していない（CORS）ためです。iPad ではモックを使ってください（[docs/api-requests.md](docs/api-requests.md) の R-7）。
+- アプリ内の「Scan card」はカメラを使いますが、カメラは HTTPS でないと動きません。HTTP で試すときは、iPad 標準のカメラアプリで QR を読んでください。
+
+### 本物のローカル API で試す（Mac のみ）
+
+<http://localhost:8601/student.html?tenant=demo>
+
+API の URL は `packages/scratch-gui/static/codkid-config.json` で設定します（初期値は `http://localhost:3000`）。
+ログインには、プラットフォーム側で登録したデモ生徒の絵キーが必要です。
+
+### 自動テスト
+
+```sh
+# ユニットテスト（jest）
+cd packages/scratch-gui && npm run test:unit
+
+# ブラウザテスト（Chromium と WebKit、iPad 横向き、モック API）。リポジトリのルートで実行
+npx playwright install chromium webkit   # 初回だけ
+npm run test:e2e
+
+# 本物の API でのログインも試す（デモ生徒の絵キーを渡す）
+CODKID_SMOKE_PICTURES=cat,dog,sun npm run test:e2e -- smoke
+```
+
+本物の API のスモークテストは、`http://localhost:3000` が動いていないときは自動でスキップされます。
+
+---
+
 # scratch-editor: The Scratch Editor Monorepo
 
 If you'd like to use Scratch, please visit the [Scratch website](https://scratch.mit.edu/). You can build your own
