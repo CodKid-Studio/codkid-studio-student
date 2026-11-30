@@ -8,15 +8,25 @@
 
 ### 起動する
 
-リポジトリのルートで実行します。
+リポジトリのルートで、次の 3 行を実行します。
 
 ```sh
-nvm use               # .nvmrc の Node に切り替える
-npm run build:deps    # インストール後に一度だけ（svg-renderer / render / vm を変えたときも）
-npm start             # 開発サーバー: http://localhost:8601
+nvm use
+npm run build:deps
+npm start
 ```
 
+- `nvm use`：`.nvmrc` の Node に切り替えます。
+- `npm run build:deps`：インストール後に一度だけ実行します。svg-renderer / render / vm を変えたときも実行します。
+- `npm start`：開発サーバーを http://localhost:8601 で起動します。止めるときは Ctrl+C を押します。
+
 生徒アプリは `student.html` です。`index.html` はアップストリームの画面のままです。
+
+> コマンドの後ろにコメント（`# …`）を付けて貼り付けないでください。macOS の zsh では、`#` 以降も
+> コマンドの引数として渡され、ビルドが失敗します。
+>
+> `npm start` で `EADDRINUSE`（ポート 8601 が使用中）になるときは、別の開発サーバーがすでに動いています。
+> そのサーバーを止めるか、`PORT=8602 npm start` のように別のポートで起動してください。
 
 ### Mac のブラウザで試す（モック API）
 
@@ -68,15 +78,23 @@ API の URL は `packages/scratch-gui/static/codkid-config.json` で設定しま
 
 ### 自動テスト
 
+ユニットテスト（jest）：
+
 ```sh
-# ユニットテスト（jest）
 cd packages/scratch-gui && npm run test:unit
+```
 
-# ブラウザテスト（Chromium と WebKit、iPad 横向き、モック API）。リポジトリのルートで実行
-npx playwright install chromium webkit   # 初回だけ
+ブラウザテスト（Chromium と WebKit、iPad 横向き、モック API）。リポジトリのルートで実行します。
+1 行目のブラウザのインストールは初回だけです。
+
+```sh
+npx playwright install chromium webkit
 npm run test:e2e
+```
 
-# 本物の API でのログインも試す（デモ生徒の絵キーを渡す）
+本物の API でのログインも試すときは、デモ生徒の絵キーを渡します。
+
+```sh
 CODKID_SMOKE_PICTURES=cat,dog,sun npm run test:e2e -- smoke
 ```
 
