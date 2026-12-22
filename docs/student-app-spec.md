@@ -23,7 +23,7 @@ CodKid Studio は、Scratch を内部に組み込んだ子ども向けプログ�
 ## 2. 前提
 
 - 主な生徒は小学3〜5年生。授業言語は英語。主な端末は iPad。
-- 標準の授業は 180 分(7フェーズ:Warm up、Play、Understand、Break、Build、Arrange、Share)。
+- 標準の授業は 90 分(休憩10分を含む。教材は80分で終わる量にする)。7フェーズ:Warm up、Play、Understand、Break、Build、Arrange、Share。
 - 授業は運営者(導入先の先生)が行う。運営者が「レッスン開始」を押すと、生徒側でその教材が開く。
 
 ## 3. 機能要件(生徒アプリ)
