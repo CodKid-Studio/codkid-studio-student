@@ -248,6 +248,29 @@ Mostly JS/JSX; TypeScript appears only at API seams (`src/index.ts`, `src/reduce
 - No free-text comments or chat between students.
 - Block running behaviour must stay the same as upstream Scratch 3.
 
+## Autonomous runs (cloud scheduled tasks)
+
+Some sessions run unattended on a schedule, with no user to answer questions.
+You are in an autonomous run when the task prompt says so. In an autonomous run, these rules
+replace "How to work" where they conflict:
+
+- Do not wait for plan approval. Write the plan as the first section of the PR description instead.
+- Work on exactly **one** GitHub issue per run: the oldest open issue labelled `claude-ready`
+  that is not labelled `claude-in-progress`. Add `claude-in-progress` when you start.
+- Branch: `claude/<issue-number>-<short-name>`, created from `codkid-main`.
+- You may push that branch and open a **draft** pull request into `codkid-main`.
+  Never push to `codkid-main`, never merge, never force-push, never close issues.
+- Before opening the PR, run the tests of every package you changed (see "Tests and lint").
+  If tests fail and you cannot fix them, still open the draft PR and say so at the top.
+- In the PR description (Japanese): plan, what changed, how you tested, screenshots of the
+  changed UI at iPad landscape size (1180x820) if UI changed, and open questions.
+- If the issue is unclear, needs the private API, or needs a product decision: do not guess.
+  Comment your question on the issue, add the label `needs-decision`, remove `claude-ready`,
+  and stop.
+- Never change the spec (`docs/student-app-spec.md`) on your own. Propose spec changes as an
+  issue comment.
+- Keep each PR small: about 400 changed lines or less, not counting tests and lockfiles.
+
 ## How to work
 
 - Start any non-trivial task in **plan mode**: investigate, propose options, then wait for approval.
