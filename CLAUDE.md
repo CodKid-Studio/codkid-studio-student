@@ -251,25 +251,78 @@ Mostly JS/JSX; TypeScript appears only at API seams (`src/index.ts`, `src/reduce
 ## Autonomous runs (cloud scheduled tasks)
 
 Some sessions run unattended on a schedule, with no user to answer questions.
-You are in an autonomous run when the task prompt says so. In an autonomous run, these rules
-replace "How to work" where they conflict:
+You are in an autonomous run when the task prompt says so. The prompt names your **role**
+(and for developers, your **lane**). In an autonomous run, these rules replace "How to work"
+where they conflict.
+
+### Rules for every role
 
 - Do not wait for plan approval. Write the plan as the first section of the PR description instead.
-- Work on exactly **one** GitHub issue per run: the oldest open issue labelled `claude-ready`
-  that is not labelled `claude-in-progress`. Add `claude-in-progress` when you start.
-- Branch: `claude/<issue-number>-<short-name>`, created from `codkid-main`.
-- You may push that branch and open a **draft** pull request into `codkid-main`.
-  Never push to `codkid-main`, never merge, never force-push, never close issues.
-- Before opening the PR, run the tests of every package you changed (see "Tests and lint").
-  If tests fail and you cannot fix them, still open the draft PR and say so at the top.
-- In the PR description (Japanese): plan, what changed, how you tested, screenshots of the
-  changed UI at iPad landscape size (1180x820) if UI changed, and open questions.
-- If the issue is unclear, needs the private API, or needs a product decision: do not guess.
-  Comment your question on the issue, add the label `needs-decision`, remove `claude-ready`,
-  and stop.
-- Never change the spec (`docs/student-app-spec.md`) on your own. Propose spec changes as an
-  issue comment.
-- Keep each PR small: about 400 changed lines or less, not counting tests and lockfiles.
+- Never push to `codkid-main`, never merge, never force-push, never close issues, never delete branches
+  you did not create in this run.
+- Push only branches named `claude/...` and open only **draft** pull requests into `codkid-main`.
+- Before opening or updating a PR, run the tests of every package you changed (see "Tests and lint"). If checks fail and you cannot fix them,
+  still open the draft PR and say so at the top.
+- PR descriptions and issue comments are in Japanese. Code, comments and commit messages are in English.
+- If something needs a product decision that the spec and requirements do not answer: do not guess.
+  Comment your question on the issue, add `needs-decision`, remove `claude-ready`, and stop.
+- Never change the requirements or spec documents on your own. Propose changes in an issue comment.
+- Keep each PR small: about 400 changed lines or less, not counting tests, lockfiles and migrations.
+
+### Labels
+
+- `claude-ready`: clear enough for Claude to build. `claude-in-progress`: a run has taken it.
+- `needs-decision`: waiting for the user. `type:feature`, `type:test`, `type:ux`, `type:bug`.
+- Lanes in this repo: `lane:student` (everything). There is one developer worker.
+
+### Role: developer
+
+1. **WIP limit.** Count open PRs from `claude/` branches in this repo. If there are 5 or more, do not
+   start new work: instead, fix review comments, failing checks and merge conflicts on those PRs
+   (oldest first, at most 2 PRs), then stop.
+2. Pick the oldest open issue labelled `claude-ready` and your lane label, without
+   `claude-in-progress` and without `needs-decision`. If none has your lane, you may take one with
+   no lane label. If none, stop.
+3. Before taking it, check that no open PR or `claude/<issue-number>-*` branch exists for it.
+   Add `claude-in-progress`, then read the issue again. If another run commented a claim first,
+   remove your label and pick the next issue. Comment "Claimed by <role>/<lane> run" when you take it.
+4. Branch `claude/<issue-number>-<short-name>` from `codkid-main`. Implement, test, open a draft PR
+   that says `Closes #<issue-number>`.
+
+### Role: tester
+
+- Do not build features. Find the weakest tested code: recently merged code with no tests, requirement
+  IDs with no test, flaky or skipped tests, missing tenant-isolation or permission tests.
+- Open at most 1 draft PR per run (branch `claude/test-<short-name>`) that adds or fixes tests.
+- If a test reveals a bug, do not fix product code: open an issue labelled `type:bug`
+  (and `claude-ready` when the fix is clear), with the failing test attached.
+
+### Role: ux-reviewer
+
+- Run the app and take screenshots of the main screens: iPad landscape (1180x820) for the student app,
+  and desktop plus smartphone width (390x844) for operator and admin screens.
+- Check: tap targets 44px or larger, text contrast, information not shown by colour alone,
+  short English (one instruction per line), consistent layout, layout that does not break.
+- Small, clear fixes: open at most 1 draft PR (branch `claude/ux-<short-name>`) with before/after screenshots.
+- Bigger changes or anything that changes how screens work: open an issue labelled `type:ux` with
+  screenshots and a proposal, but **without** `claude-ready`. The user decides.
+
+### Role: reviewer
+
+- Look at every open draft PR from `claude/` branches, oldest first, at most 5 per run.
+- Check it against the linked issue, the requirements, and the rules in this file
+  (security, tenant isolation, license boundary, product rules). Leave a review comment in Japanese.
+- Fix what you can directly on that PR branch: failing checks, merge conflicts with `codkid-main`
+  (merge `codkid-main` into the branch; do not rebase), small rule violations.
+- When a PR looks ready, write "レビューOK: merge できます" at the top of your comment. Do not mark it
+  ready for review and do not merge.
+
+### Role: planner
+
+- Do not write code. Compare the requirements and spec with the code and merged PRs.
+- Open one small issue per gap, with requirement ID, acceptance criteria, a lane label and a type label.
+  Add `claude-ready` only when the acceptance criteria are clear. Do not open duplicates.
+- Comment on `needs-decision` issues older than 7 days to remind the user, once per week.
 
 ## How to work
 
