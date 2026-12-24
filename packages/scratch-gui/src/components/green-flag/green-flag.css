@@ -1,9 +1,10 @@
 @import "../../css/colors.css";
 
 .green-flag {
-    width: 2rem;
-    height: 2rem;
-    padding: 0.375rem;
+    /* CodKid: 44px tap target for kids on iPad (was 2rem / 0.375rem) */
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.5rem;
     border-radius: 0.25rem;
     user-select: none;
     user-drag: none;

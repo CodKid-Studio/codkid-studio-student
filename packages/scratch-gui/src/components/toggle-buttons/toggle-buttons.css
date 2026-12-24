@@ -14,8 +14,9 @@
     cursor: pointer;
     user-select: none;
     position: relative;
-    width: 34px;
-    height: 34px;
+    /* CodKid: 44px tap target for kids on iPad (was 34px) */
+    width: 44px;
+    height: 44px;
     display: flex;
     justify-content: center;
     align-items: center;
