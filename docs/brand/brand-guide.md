@@ -11,8 +11,8 @@ The style below is taken from the CodKid lesson cards (kept outside this reposit
 
 ## Character
 
-- **Cordy** is the main character (the company's own art). Its file will be `codkid-assets/characters/cordy.svg`;
-  until the file is added, use a neutral placeholder and never Scratch Cat.
+- **Cordy** is the main character: `codkid-assets/characters/cordy.svg` (the company's own art,
+  all rights reserved — see `codkid-assets/README.md`). Show "(c) CodKid" in the app's about/credits.
 - Use Cordy where upstream shows Scratch Cat: the default sprite of a new project, empty states,
   loading, the login screen, the "well done" moment of the step guide.
 - Other illustrations must match Cordy's style (flat shapes, dark outline, the palette below).

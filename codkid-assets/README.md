@@ -1,13 +1,17 @@
 # CodKid assets
 
-Character art and other media owned by CodKid (for example `characters/cordy.svg`).
+Character art and other media owned by CodKid, for example `characters/cordy.svg` (Cordy).
 
-These files are **not** covered by the AGPL-3.0 licence of the code in this repository.
-All rights reserved by CodKid. They are here only so the CodKid Studio app can show them.
-Do not reuse them in other projects.
+Copyright (c) 2026 CodKid. All rights reserved.
 
-Rules:
+These files are **not** covered by the AGPL-3.0 licence of the code in this repository, and no
+licence to copy, modify or redistribute them is granted. They are published here only so that the
+CodKid Studio app can display them. Forks of this repository must remove or replace them.
+"CodKid" and "Cordy" are names of CodKid.
+
+Rules for contributors:
 
 - Do not edit these files to change the character. Scaling and placing in the UI are fine.
+- Keep this README and the copyright notice next to the files.
 - New illustrations must match Cordy's style (see `docs/brand/brand-guide.md`).
 - Never add Scratch characters (Scratch Cat, Gobo, etc.) or the Scratch logo here.
