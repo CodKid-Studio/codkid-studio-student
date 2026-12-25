@@ -8,6 +8,8 @@ This repository is the **student app** of CodKid Studio: a fork of the Scratch e
 (scratchfoundation/scratch-editor) customised for kids aged 8–11 (grades 3–5) on iPad.
 
 - Spec for this repo: `docs/student-app-spec.md` (read it before any feature work)
+- Brand guide: `docs/brand/brand-guide.md` (read it before any UI work). CodKid art: `codkid-assets/`
+- Student API contract: `docs/contracts/student-api.yaml` (copy; the source of truth is the private repo)
 - Upstream remote: `upstream` = scratchfoundation/scratch-editor
   (not configured in every clone — check `git remote -v`; `origin` also carries many leftover upstream branches)
 - Our main branch: `codkid-main` (based on an upstream release tag)
