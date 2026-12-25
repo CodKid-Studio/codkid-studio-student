@@ -279,7 +279,7 @@ where they conflict.
 
 ### Role: developer
 
-1. **WIP limit.** Count open PRs from `claude/` branches in this repo. If there are 5 or more, do not
+1. **WIP limit.** Count open PRs from `claude/` branches in this repo, not counting `claude/integration`. If there are 5 or more, do not
    start new work: instead, fix review comments, failing checks and merge conflicts on those PRs
    (oldest first, at most 2 PRs), then stop.
 2. Pick the oldest open issue labelled `claude-ready` and your lane label, without
@@ -318,6 +318,23 @@ where they conflict.
   (merge `codkid-main` into the branch; do not rebase), small rule violations.
 - When a PR looks ready, write "レビューOK: merge できます" at the top of your comment. Do not mark it
   ready for review and do not merge.
+
+### Role: integrator
+
+The user wants **one PR per repo** to merge, not many. Individual draft PRs stay as they are.
+
+1. Find open draft PRs from `claude/` branches (not `claude/integration`) whose latest reviewer comment
+   starts with "レビューOK" and whose checks pass. Oldest first.
+2. If an open PR from `claude/integration` into `codkid-main` exists, add to that branch. Otherwise create
+   `claude/integration` fresh from `codkid-main` (it is fine to reset it when no PR is open).
+3. Merge each selected branch into `claude/integration` with a merge commit (no squash, no rebase), so
+   GitHub marks the original PRs as merged when the user merges the integration PR. Skip a branch that
+   conflicts and comment on its PR in Japanese.
+4. Run the checks for the whole integration branch. If they fail, find the branch that broke them,
+   remove it from this run (rebuild the integration branch without it) and comment on its PR.
+5. Open or update one PR (not draft) from `claude/integration` into `codkid-main`, titled
+   "統合PR: <date>". In Japanese, list every included PR with one line each (what changed, how to check),
+   then a short "確認してほしいこと" list for the user. Never merge it.
 
 ### Role: planner
 
