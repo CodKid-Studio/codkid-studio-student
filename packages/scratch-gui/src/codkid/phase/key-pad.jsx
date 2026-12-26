@@ -43,7 +43,7 @@ class KeyPad extends React.Component {
     }
     render () {
         return (
-            <div className={styles.pad}>
+            <div className={this.props.compact ? styles.compact : styles.pad}>
                 {this.props.keys.map(({key, label, name}) => (
                     <button
                         aria-label={name}
@@ -63,6 +63,7 @@ class KeyPad extends React.Component {
 }
 
 KeyPad.propTypes = {
+    compact: PropTypes.bool, // a lower row, below the editor
     keys: PropTypes.arrayOf(PropTypes.shape({
         key: PropTypes.string.isRequired,
         label: PropTypes.string.isRequired,

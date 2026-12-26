@@ -61,7 +61,7 @@ const createStudentApi = ({
         let body;
         try {
             response = await fetchImpl(`${baseUrl}${path}`, options);
-            body = await response.json();
+            body = response.status === 204 ? null : await response.json();
         } catch (e) {
             throw new StudentApiError(OFFLINE, response ? response.status : 0, e.message);
         }
@@ -74,6 +74,11 @@ const createStudentApi = ({
     const request = (path, options = {}) => withTimeout(send(path, options), timeoutMs);
 
     const authorized = () => ({headers: {Authorization: `Bearer ${getToken()}`}});
+    const put = (path, body) => request(path, {
+        method: 'PUT',
+        headers: {...authorized().headers, 'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+    });
 
     // Signed storage URLs: no token, and errors are not in the API's format.
     const download = async url => {
@@ -89,6 +94,9 @@ const createStudentApi = ({
     return {
         getLesson: () => request('/student/lesson', authorized()),
         getPhase: () => request('/student/phase', authorized()),
+        getQuizAnswers: () => request('/student/quiz', authorized()),
+        answerQuiz: (questionIndex, answer) => put(`/student/quiz/${questionIndex}`, {answer}),
+        sendProgress: stepIndex => put('/student/progress', {stepIndex}),
         downloadProject: url => withTimeout(download(url), DOWNLOAD_TIMEOUT_MS),
         listClasses: tenantCode =>
             request(`/student/tenants/${encodeURIComponent(tenantCode)}/classes`),
