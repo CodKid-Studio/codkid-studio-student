@@ -124,6 +124,8 @@ const createStudentApi = ({
             await request(`/student/gallery/${encodeURIComponent(workId)}`, authorized())
         ).projectUrl,
         giveStamp: (stamp, workId) => put(`/student/gallery/stamps/${stamp}`, {workId}),
+        // Only with the token of a teacher's #view= link (view/project-view.jsx).
+        getProjectView: () => request('/student/project-view', authorized()),
         downloadProject: url => withTimeout(download(url), FILE_TIMEOUT_MS),
         listClasses: tenantCode =>
             request(`/student/tenants/${encodeURIComponent(tenantCode)}/classes`),
