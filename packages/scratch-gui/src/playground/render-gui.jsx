@@ -11,6 +11,7 @@ import GUI from '../containers/gui.jsx';
 import HashParserHOC from '../lib/hash-parser-hoc.jsx';
 import log from '../lib/log.js';
 import {PLATFORM} from '../lib/platform.js';
+import editorBridgeHOC from '../codkid/editor/editor-bridge.jsx'; // CodKid: phase modes (S-15)
 import lessonConfig from '../codkid/lesson/lesson-config'; // CodKid: start with the lesson's project (S-02)
 import renderAfterLogin from '../codkid/login/render-after-login.jsx'; // CodKid: student login (S-01)
 
@@ -44,6 +45,7 @@ export default appTarget => {
     const WrappedGui = compose(
         // CodKid: lessonConfig puts the project of the open lesson into the editor's storage
         component => AppStateHOC(component, false, lessonConfig),
+        editorBridgeHOC, // CodKid: lets the lesson screen around the editor reach its VM
         HashParserHOC
     )(GUI);
 

@@ -3,6 +3,7 @@
 .screen {
     position: fixed;
     inset: 0;
+    z-index: 10000; /* above everything in the editor */
     display: flex;
     align-items: center;
     justify-content: center;

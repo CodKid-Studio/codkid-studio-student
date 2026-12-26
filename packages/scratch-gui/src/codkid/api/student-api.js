@@ -18,6 +18,20 @@ class StudentApiError extends Error {
     }
 }
 
+const LOOPBACK = /^(https?:\/\/)(?:localhost|127\.0\.0\.1)(?=[:/])/;
+
+/**
+ * A local platform signs file URLs for its own machine (127.0.0.1). When this app is opened from
+ * another device, such as an iPad, the files are on the same host as the API.
+ * @param {string} url - a signed file URL
+ * @param {string} baseUrl - the API base URL
+ * @returns {string} a URL this device can reach
+ */
+const reachableUrl = (url, baseUrl) => {
+    const [, host] = /^https?:\/\/([^:/]+)/.exec(baseUrl);
+    return url.replace(LOOPBACK, (match, scheme) => `${scheme}${host}`);
+};
+
 const withTimeout = (promise, ms) => {
     let timer;
     const timeout = new Promise((resolve, reject) => {
@@ -65,7 +79,7 @@ const createStudentApi = ({
     const download = async url => {
         let status = 0;
         try {
-            const response = await fetchImpl(url);
+            const response = await fetchImpl(reachableUrl(url, baseUrl));
             status = response.status;
             if (response.ok) return await response.arrayBuffer();
         } catch { /* same as a bad answer */ }
@@ -74,6 +88,7 @@ const createStudentApi = ({
 
     return {
         getLesson: () => request('/student/lesson', authorized()),
+        getPhase: () => request('/student/phase', authorized()),
         downloadProject: url => withTimeout(download(url), DOWNLOAD_TIMEOUT_MS),
         listClasses: tenantCode =>
             request(`/student/tenants/${encodeURIComponent(tenantCode)}/classes`),

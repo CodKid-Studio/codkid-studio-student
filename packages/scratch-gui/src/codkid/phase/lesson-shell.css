@@ -1,0 +1,34 @@
+/* The lesson screen: an optional bar on top, then the editor or the finished game. */
+
+.shell {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.editor {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+
+.player {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 0;
+    padding-top: 0.5rem;
+    background: #b3e5ef;
+}
+
+/* The game is 480x360 plus its header. This makes it fill an iPad in landscape. */
+.player > * {
+    transform: scale(1.5);
+    transform-origin: top center;
+}
+
+/* No full screen in `play` mode: the key pad would be hidden. */
+.player [class*="stage-size-row"] {
+    display: none;
+}
