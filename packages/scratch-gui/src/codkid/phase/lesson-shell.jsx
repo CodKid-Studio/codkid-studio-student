@@ -21,6 +21,7 @@ import Gallery from '../gallery/gallery.jsx';
 import StepGuide from '../guide/step-guide.jsx';
 import Quiz from '../quiz/quiz.jsx';
 import AutoSave from '../save/auto-save';
+import StageShare from '../save/stage-share';
 import NoticeScreen from '../screens/notice-screen.jsx';
 import FriendBar from './friend-bar.jsx';
 import KeyPad from './key-pad.jsx';
@@ -113,6 +114,7 @@ class LessonShell extends React.Component {
             materialId: props.lesson.material.id,
             projectSwitch: this.projectSwitch
         });
+        this.stageShare = new StageShare({api: props.api, getStep: () => this.state.step});
         this.handleBackToGallery = this.handleBackToGallery.bind(this);
         this.handlePlayWork = this.handlePlayWork.bind(this);
         this.handleShare = this.handleShare.bind(this);
@@ -132,6 +134,7 @@ class LessonShell extends React.Component {
             if (!this.mounted) return;
             this.setState({editorReady: true});
             this.autoSave.start(vm);
+            this.stageShare.start(vm);
         });
         document.addEventListener('visibilitychange', this.handleVisibility);
         window.addEventListener('resize', this.fitGame);
@@ -158,6 +161,7 @@ class LessonShell extends React.Component {
         this.mounted = false;
         clearTimeout(this.timer);
         this.autoSave.stop();
+        this.stageShare.stop();
         document.removeEventListener('visibilitychange', this.handleVisibility);
         window.removeEventListener('resize', this.fitGame);
     }

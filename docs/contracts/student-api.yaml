@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: CodKid Studio — Student API
-  version: 1.2.0
+  version: 1.3.0
   description: |
     The only interface between the student app (AGPL, separate repository) and the platform.
     The student app must not import code from the platform; it uses these HTTP endpoints only.
@@ -608,6 +608,58 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+  /student/screen:
+    put:
+      summary: Stage picture for the teacher (O-18)
+      description: |
+        Send it every 10 seconds while the student is signed in and the app is visible, in every
+        mode. The Scratch stage only: never the camera or the rest of the device.
+        The API keeps the latest picture of a student in memory for 5 minutes. No history.
+        Works without a running lesson too. Rate-limited per IP (600 per minute).
+      security: [{ studentToken: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [stepIndex, image]
+              properties:
+                stepIndex:
+                  type: integer
+                  minimum: 0
+                  maximum: 50
+                  description: Number of finished steps, as in `PUT /student/progress`.
+                image:
+                  type: string
+                  format: binary
+                  description: JPEG, 480x360, at most 200 KB.
+      responses:
+        '204': { description: Kept as the latest picture }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /student/project-view:
+    get:
+      summary: Read-only view of a project for a teacher (O-18)
+      description: |
+        The operator app opens the student app at `#view=<token>`. Skip the login, send the token as
+        `Authorization: Bearer <token>`, and open the project without saving or sending anything.
+        The token lives 10 minutes and works only here. Do not store it.
+      responses:
+        '200':
+          description: The latest save
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [projectUrl, title, savedAt]
+                properties:
+                  projectUrl: { type: string, format: uri, description: Signed URL of the `.sb3`. }
+                  title: { type: [string, 'null'] }
+                  savedAt: { type: string, format: date-time }
+        '401': { $ref: '#/components/responses/Error' }
   /student/projects/current:
     put:
       summary: Auto-save the current project (S-07)
