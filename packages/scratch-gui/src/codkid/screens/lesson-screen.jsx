@@ -1,5 +1,5 @@
 /**
- * A full-screen page of the lesson that is not the editor (quiz, gallery). Like NoticeScreen it
+ * A full-screen page of the lesson that is not the editor (quiz, gallery, mini-games). Like NoticeScreen it
  * covers the editor, which stays mounted, and brings its own IntlProvider.
  */
 import PropTypes from 'prop-types';

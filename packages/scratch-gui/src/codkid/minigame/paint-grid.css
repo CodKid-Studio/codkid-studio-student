@@ -1,0 +1,191 @@
+/* "Paint the Grid" (M-14), in the style of the worksheets: thin ink lines, black cells, icon tiles. */
+
+.columns {
+    display: flex;
+    flex: 1;
+    gap: 2rem;
+    min-height: 0;
+    font-size: 1.35rem;
+}
+
+.columns p {
+    margin: 0 0 0.5rem;
+    font-size: inherit;
+}
+
+.column {
+    flex: 1;
+    min-width: 0;
+}
+
+.grid {
+    display: grid;
+    width: min(100%, 60vh);
+    aspect-ratio: 1;
+    box-sizing: border-box;
+    border: 2px solid var(--codkid-ink);
+}
+
+.pictures {
+    display: flex;
+    flex: 1.1;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+.columns .few {
+    margin-top: 0.75rem;
+}
+
+.cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 0;
+    border: 1px solid var(--codkid-ink);
+    border-radius: 0;
+    background: var(--codkid-paper);
+    color: var(--codkid-ink);
+    font-size: 3rem;
+}
+
+button.cell {
+    cursor: pointer;
+}
+
+.fine .cell {
+    font-size: 1.75rem;
+}
+
+.painted {
+    background: var(--codkid-ink);
+    color: var(--codkid-paper); /* the star */
+}
+
+/* The pen: a frame inside the cell that shows on white and on black. */
+.pen {
+    box-shadow: inset 0 0 0 5px var(--codkid-teal);
+}
+
+.rule {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin: 0 0 1rem;
+    padding: 0.75rem;
+    border: 2px solid var(--codkid-ink);
+    list-style: none;
+    font-size: 1.1rem;
+}
+
+.rule li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    box-sizing: border-box;
+    border: 2px solid var(--codkid-ink);
+    border-radius: 6px;
+    font-size: 1.4rem;
+}
+
+.program {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 0.4rem;
+    min-height: 88px;
+    max-height: 24vh;
+    margin: 0 0 1rem;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.commands,
+.actions {
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 0.75rem;
+}
+
+.command,
+.button,
+.main-button {
+    border: var(--codkid-line);
+    border-radius: var(--codkid-radius);
+    background: var(--codkid-paper);
+    color: var(--codkid-ink);
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.command {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    height: 88px;
+    padding: 0;
+    font-size: 2.1rem;
+}
+
+.command-name {
+    font-size: 1rem;
+}
+
+.button,
+.main-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-width: 110px;
+    height: 60px;
+    padding: 0 1rem;
+    font-size: 1.35rem;
+}
+
+.main-button {
+    min-width: 160px;
+    background: var(--codkid-teal-light);
+}
+
+.command:active,
+.button:active,
+.main-button:active {
+    transform: scale(0.97);
+}
+
+.command:disabled,
+.button:disabled,
+.main-button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.result {
+    min-height: 40px;
+}
+
+.columns .verdict {
+    font-family: var(--codkid-font-title);
+    font-size: 1.6rem;
+    font-weight: 600;
+}
+
+.wait {
+    text-align: center;
+    font-size: 1.75rem;
+}
