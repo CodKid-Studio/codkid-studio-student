@@ -66,6 +66,7 @@ describe('CodKid login screen (S-01)', () => {
         expect(step(wrapper)).toBe('pictures');
         expect(wrapper.text()).toContain('Hi, Mia!');
         expect(wrapper.find('button[data-picture]')).toHaveLength(16);
+        expect(wrapper.find('button[data-picture] img')).toHaveLength(16);
         expect(wrapper.text()).toContain('0 of 3');
         expect(typingFields(wrapper)).toBe(0);
 

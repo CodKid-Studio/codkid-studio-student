@@ -300,10 +300,12 @@ class LoginScreen extends React.Component {
                             data-picture={p.id}
                             onClick={this.handleTapPicture}
                         >
-                            <span
-                                aria-hidden="true"
-                                className={styles.pictureEmoji}
-                            >{p.emoji}</span>
+                            <img
+                                alt=""
+                                className={styles.pictureImage}
+                                draggable={false}
+                                src={p.image}
+                            />
                             <span className={styles.pictureLabel}>{p.label}</span>
                         </button>
                     ))}

@@ -1,6 +1,8 @@
 # CodKid assets
 
 Character art and other media owned by CodKid, for example `characters/cordy.svg` (Cordy).
+`login-pictures/<id>.svg` are the 16 pictures of the picture login, one for each `PictureId` of the
+Student API (`docs/contracts/student-api.yaml`).
 
 Copyright (c) 2026 CodKid. All rights reserved.
 
