@@ -103,6 +103,12 @@ const createStudentApi = ({
             if (thumbnail) body.append('thumbnail', thumbnail, 'thumbnail.png');
             return request('/student/projects/current', {method: 'PUT', ...authorized(), body}, FILE_TIMEOUT_MS);
         },
+        sendScreen: (image, stepIndex) => {
+            const body = new FormData();
+            body.append('stepIndex', String(stepIndex)); // the API reads it before the image
+            body.append('image', image, 'screen.jpg');
+            return request('/student/screen', {method: 'PUT', ...authorized(), body});
+        },
         shareWork: title => put('/student/gallery/mine', {title}),
         getGallery: async () => {
             const {works, myStamps} = await request('/student/gallery', authorized());

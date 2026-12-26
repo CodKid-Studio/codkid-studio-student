@@ -21,6 +21,7 @@ Each one is the simplest option that fits the demo flow. The user can change any
 | ST-14 | Which images does the picture login use? | 16 own drawings in Cordy's style, `codkid-assets/login-pictures/<id>.svg`. The ids do not change. | Emoji look different on every device. Old login cards keep working. |
 | ST-15 | Which fonts do we use? | Fredoka for titles, Quicksand for text (both SIL OFL 1.1), in `codkid-assets/fonts/`. | Close to the worksheets, free to embed. Set once in `src/codkid/brand/theme.css`. |
 | ST-16 | What stays as upstream in the restyle? | Block colours, block text and the editor's own panels; they get only the teal frame. | Colours are part of reading code. Small upstream changes. |
+| ST-17 | What does the teacher see of a student's screen (O-18)? | A 480x360 JPEG of the stage (about 10 KB) and the step number, every 10 seconds. During a quiz it is the stage below the quiz. Nothing is sent before the lesson is open, or when the app is not on screen. | "Latest only; nothing else from the device." |
 
 ## Known gaps
 

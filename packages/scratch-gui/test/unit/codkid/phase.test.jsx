@@ -12,6 +12,7 @@ import getProjectKeys from '../../../src/codkid/phase/project-keys';
 import {shuffledIndexes} from '../../../src/codkid/quiz/quiz.jsx';
 import ProjectSwitch from '../../../src/codkid/phase/project-switch';
 import AutoSave, {dataUrlToBlob} from '../../../src/codkid/save/auto-save';
+import StageShare, {takeStagePicture} from '../../../src/codkid/save/stage-share';
 import {keepThumbnails} from '../../../src/codkid/gallery/gallery.jsx';
 
 const lesson = {
@@ -87,6 +88,7 @@ const makeApi = phase => {
             correct: answer.join() === ['0', '0,1,2'][questionIndex]
         })),
         sendProgress: jest.fn(() => Promise.resolve(null)),
+        sendScreen: jest.fn(() => Promise.resolve(null)),
         saveProject: jest.fn(() => Promise.resolve({})),
         shareWork: jest.fn(() => Promise.resolve(null)),
         getGallery: jest.fn(() => Promise.resolve({
@@ -642,5 +644,43 @@ describe('CodKid editor bridge', () => {
         getEditor().onSetPlayer(true);
         expect(showingStore.getActions()).toEqual([{type: 'scratch-gui/mode/SET_PLAYER', isPlayerOnly: true}]);
         showing.unmount();
+    });
+});
+
+describe('CodKid stage pictures for the teacher (O-18)', () => {
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+    test('sends the picture and the step again and again until it is stopped', async () => {
+        const api = {sendScreen: jest.fn(() => Promise.resolve(null))};
+        let step = 2;
+        const takePicture = jest.fn(() => Promise.resolve('a picture'));
+        const share = new StageShare({api, getStep: () => step, intervalMs: 5, takePicture});
+        share.start('the vm');
+        await wait(2);
+        expect(takePicture).toHaveBeenCalledWith('the vm');
+        expect(api.sendScreen).toHaveBeenCalledWith('a picture', 2);
+        step = 3;
+        await wait(40);
+        expect(api.sendScreen).toHaveBeenLastCalledWith('a picture', 3);
+        share.stop();
+        await wait(10);
+        const {length} = api.sendScreen.mock.calls;
+        await wait(40);
+        expect(api.sendScreen.mock.calls).toHaveLength(length);
+    });
+
+    test('goes on after a failed try, and sends nothing without a picture', async () => {
+        const api = {sendScreen: jest.fn(() => Promise.reject(new Error('offline')))};
+        const pictures = ['one', null, 'three'];
+        const takePicture = jest.fn(() => Promise.resolve(pictures.shift() || null));
+        const share = new StageShare({api, getStep: () => 0, intervalMs: 5, takePicture});
+        share.start({});
+        await wait(60);
+        share.stop();
+        expect(api.sendScreen.mock.calls.map(call => call[0])).toEqual(['one', 'three']);
+    });
+
+    test('no stage: no picture', async () => {
+        expect(await takeStagePicture({})).toBe(null);
     });
 });
