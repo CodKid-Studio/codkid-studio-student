@@ -1,0 +1,60 @@
+/* Full-screen message for students. Colours: docs/brand/brand-guide.md. */
+
+.screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    box-sizing: border-box;
+    background: #0097b2;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #242323;
+}
+
+.card {
+    width: 100%;
+    max-width: 640px;
+    padding: 2.5rem 2rem;
+    box-sizing: border-box;
+    border-radius: 12px;
+    background: #ffffff;
+    text-align: center;
+}
+
+.icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    background: #b3e5ef;
+    font-size: 3rem;
+}
+
+.line {
+    margin: 0.5rem 0;
+    font-size: 1.75rem;
+    font-weight: bold;
+}
+
+.button {
+    min-width: 240px;
+    min-height: 72px;
+    margin-top: 1.5rem;
+    padding: 0.5rem 1.5rem;
+    border: 3px solid #242323;
+    border-radius: 12px;
+    background: #b3e5ef;
+    color: #242323;
+    font-size: 1.5rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.button:active {
+    transform: scale(0.97);
+}

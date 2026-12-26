@@ -11,7 +11,7 @@ import {IntlProvider} from 'react-intl';
 
 import LoginScreen from './login-screen.jsx';
 import {getLoginSource} from './login-source';
-import {getSession, setSession, shouldShowLogin} from './session';
+import {getSession, setSession, shouldShowLogin, subscribeSession} from './session';
 
 const defaultEnabled = () => typeof window === 'object' && shouldShowLogin({
     search: window.location.search,
@@ -23,7 +23,17 @@ class LoginGate extends React.Component {
         super(props);
         const enabled = typeof props.enabled === 'boolean' ? props.enabled : defaultEnabled();
         this.state = {loggedIn: !enabled || !!getSession()};
+        this.enabled = enabled;
         this.handleLogin = this.handleLogin.bind(this);
+    }
+    componentDidMount () {
+        // clearSession() brings the login back, for example when the session ran out.
+        this.unsubscribe = subscribeSession(session => {
+            if (!session && this.enabled) this.setState({loggedIn: false});
+        });
+    }
+    componentWillUnmount () {
+        this.unsubscribe();
     }
     handleLogin (result) {
         setSession(result);

@@ -157,6 +157,6 @@ describe('CodKid configureLogin', () => {
     });
 
     test('?login=sample uses the sample data', () => {
-        expect(configureLogin(env('?login=sample'))).toEqual({source: sampleLoginSource, card: null});
+        expect(configureLogin(env('?login=sample'))).toEqual({api: null, source: sampleLoginSource, card: null});
     });
 });
