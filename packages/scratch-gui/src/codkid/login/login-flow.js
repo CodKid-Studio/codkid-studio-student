@@ -22,9 +22,10 @@ const initialState = Object.freeze({
     classId: null,
     studentId: null,
     picks: [],
-    error: null // null | 'wrong_pictures' | 'locked' | other API code
+    error: null // null | 'wrong_pictures' | 'locked' | other API code (also why a list did not load)
 });
 
+const OPEN_CARD = 'OPEN_CARD';
 const LOAD_START = 'LOAD_START';
 const CLASSES_LOADED = 'CLASSES_LOADED';
 const STUDENTS_LOADED = 'STUDENTS_LOADED';
@@ -38,6 +39,9 @@ const BACK = 'BACK';
 
 const reducer = (state = initialState, action) => {
     switch (action.type) {
+    case OPEN_CARD:
+        // A login card already says the class; its student is picked when the names arrive.
+        return {...initialState, step: STEP_NAME, classId: action.classId};
     case LOAD_START:
         return {...state, status: STATUS_LOADING, error: null};
     case CLASSES_LOADED:
@@ -47,7 +51,14 @@ const reducer = (state = initialState, action) => {
         if (state.step !== STEP_NAME || action.classId !== state.classId) return state;
         return {...state, students: action.students, status: STATUS_READY};
     case LOAD_FAILED:
-        return {...state, status: STATUS_OFFLINE, picks: state.step === STEP_PICTURES ? [] : state.picks};
+        // Ignore a late failure for a class the child already left.
+        if (action.classId && (state.step !== STEP_NAME || action.classId !== state.classId)) return state;
+        return {
+            ...state,
+            status: STATUS_OFFLINE,
+            error: action.code || null,
+            picks: state.step === STEP_PICTURES ? [] : state.picks
+        };
     case PICK_CLASS:
         if (state.step !== STEP_CLASS || state.status !== STATUS_READY) return state;
         return {...state, step: STEP_NAME, classId: action.classId, students: [], status: STATUS_LOADING};
@@ -101,6 +112,6 @@ export {
     canGoBack,
     STEP_CLASS, STEP_NAME, STEP_PICTURES,
     STATUS_READY, STATUS_LOADING, STATUS_CHECKING, STATUS_OFFLINE,
-    LOAD_START, CLASSES_LOADED, STUDENTS_LOADED, LOAD_FAILED, PICK_CLASS, PICK_STUDENT,
+    OPEN_CARD, LOAD_START, CLASSES_LOADED, STUDENTS_LOADED, LOAD_FAILED, PICK_CLASS, PICK_STUDENT,
     TAP_PICTURE, CLEAR_PICTURES, LOGIN_REJECTED, BACK
 };

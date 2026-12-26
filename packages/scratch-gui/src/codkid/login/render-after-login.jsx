@@ -5,11 +5,12 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
 
+import configureLogin from './configure-login';
 import LoginGate from './login-gate.jsx';
 
 const renderAfterLogin = (element, target) => {
     ReactDOM.render(
-        <LoginGate>{element}</LoginGate>,
+        <LoginGate {...configureLogin(window)}>{element}</LoginGate>,
         target
     );
 };
