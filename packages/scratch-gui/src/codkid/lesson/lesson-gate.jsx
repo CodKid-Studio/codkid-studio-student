@@ -101,7 +101,6 @@ class LessonGate extends React.Component {
         case STATUS_WAITING:
             return (
                 <NoticeScreen
-                    icon="👋"
                     lines={[messages.ready, messages.wait]}
                 />
             );

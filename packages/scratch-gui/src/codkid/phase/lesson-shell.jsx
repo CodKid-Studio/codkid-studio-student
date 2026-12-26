@@ -76,7 +76,7 @@ const messages = defineMessages({
 });
 
 const COVERS = {
-    waiting: {icon: '👋', lines: [messages.ready, messages.wait]},
+    waiting: {lines: [messages.ready, messages.wait]},
     lock: {icon: '☕', lines: [messages.breakTime, messages.putDown]},
     // Their own screens come with S-16 and S-12.
     quiz: {icon: '👀', lines: [messages.look]},

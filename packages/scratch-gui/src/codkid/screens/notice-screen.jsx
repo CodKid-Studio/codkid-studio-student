@@ -6,6 +6,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import {FormattedMessage, IntlProvider} from 'react-intl';
 
+import cordyUrl from '../../../../../codkid-assets/characters/cordy.svg';
 import styles from './notice-screen.css';
 
 const messageShape = PropTypes.shape({
@@ -23,6 +24,14 @@ const NoticeScreen = ({button, icon, lines, onButton}) => (
             role="status"
         >
             <div className={styles.card}>
+                {icon ? null : (
+                    <img
+                        alt=""
+                        className={styles.cordy}
+                        draggable={false}
+                        src={cordyUrl}
+                    />
+                )}
                 {icon ? (
                     <span
                         aria-hidden="true"
@@ -49,7 +58,7 @@ const NoticeScreen = ({button, icon, lines, onButton}) => (
 
 NoticeScreen.propTypes = {
     button: messageShape,
-    icon: PropTypes.string,
+    icon: PropTypes.string, // an emoji; default: Cordy
     lines: PropTypes.arrayOf(messageShape).isRequired,
     onButton: PropTypes.func
 };

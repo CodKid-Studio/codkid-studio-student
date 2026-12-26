@@ -36,6 +36,11 @@
     font-size: 3rem;
 }
 
+.cordy {
+    height: 160px;
+    margin-bottom: 0.5rem;
+}
+
 .line {
     margin: 0.5rem 0;
     font-size: 1.75rem;

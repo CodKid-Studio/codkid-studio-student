@@ -14,6 +14,8 @@ import flow, {
     OPEN_CARD, LOAD_START, CLASSES_LOADED, STUDENTS_LOADED, LOAD_FAILED, PICK_CLASS, PICK_STUDENT,
     TAP_PICTURE, CLEAR_PICTURES, LOGIN_REJECTED, BACK
 } from './login-flow';
+import Wordmark from '../brand/wordmark.jsx';
+import cordyUrl from '../../../../../codkid-assets/characters/cordy.svg';
 import {NO_SCHOOL} from './api-login-source';
 import {LOGIN_PICTURES, PICTURES_PER_KEY} from './pictures';
 import styles from './login-screen.css';
@@ -94,6 +96,16 @@ const messages = defineMessages({
         defaultMessage: 'Back',
         description: 'Student login screen (CodKid)'
     },
+    copyright: {
+        id: 'codkid.login.copyright',
+        defaultMessage: '© CodKid',
+        description: 'Student login screen (CodKid)'
+    },
+    license: {
+        id: 'codkid.login.license',
+        defaultMessage: 'Source code and licenses',
+        description: 'Link to the public repository, on the login screen (CodKid)'
+    },
     checking: {
         id: 'codkid.login.checking',
         defaultMessage: 'Checking…',
@@ -107,6 +119,9 @@ const msg = (key, values) => (
         values={values}
     />
 );
+
+// AGPL-3.0: people who use the app must be able to get its source.
+const SOURCE_URL = 'https://github.com/CodKid-Studio/codkid-studio-student';
 
 const TITLES = {
     [STEP_CLASS]: () => msg('pickClass'),
@@ -337,6 +352,15 @@ class LoginScreen extends React.Component {
                 className={styles.screen}
                 data-step={step}
             >
+                <div className={styles.brand}>
+                    <img
+                        alt=""
+                        className={styles.cordy}
+                        draggable={false}
+                        src={cordyUrl}
+                    />
+                    <span className={styles.wordmark}><Wordmark /></span>
+                </div>
                 <div className={styles.card}>
                     <div className={styles.header}>
                         {canGoBack(this.state) ? (
@@ -365,6 +389,14 @@ class LoginScreen extends React.Component {
                         <p className={styles.notice}>{msg('checking')}</p>
                     ) : null}
                     {this.renderBody()}
+                </div>
+                <div className={styles.credits}>
+                    <span>{msg('copyright')}</span>
+                    <a
+                        href={SOURCE_URL}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                    >{msg('license')}</a>
                 </div>
             </div>
         );

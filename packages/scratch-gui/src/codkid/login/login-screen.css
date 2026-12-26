@@ -4,25 +4,57 @@
     position: fixed;
     inset: 0;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 1.5rem;
+    padding: 1rem 1.5rem 0;
     box-sizing: border-box;
-    background: #e8f6f5;
+    background: #0097b2;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    color: #1f2933;
+    color: #242323;
     overflow-y: auto;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.cordy {
+    height: 72px;
+}
+
+.wordmark {
+    padding: 0.4rem 1rem;
+    border-radius: 12px;
+    background: #ffffff;
+    font-size: 2rem;
+}
+
+.credits {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+.credits a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: #242323;
 }
 
 .card {
     width: 100%;
     max-width: 880px;
-    max-height: 100%;
+    margin: auto 0;
     padding: 1.5rem 2rem 2rem;
     box-sizing: border-box;
-    border-radius: 24px;
+    border-radius: 12px;
     background: #ffffff;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
     overflow-y: auto;
 }
 
@@ -51,10 +83,10 @@
 .small-button {
     min-height: 56px;
     padding: 0 1.25rem;
-    border: 3px solid #0f766e;
+    border: 3px solid #0097b2;
     border-radius: 28px;
     background: #ffffff;
-    color: #0f766e;
+    color: #242323;
     font-size: 1.25rem;
     font-weight: bold;
     cursor: pointer;
@@ -78,10 +110,10 @@
     gap: 0.75rem;
     min-height: 88px;
     padding: 0.5rem 1rem;
-    border: 3px solid #0f766e;
+    border: 3px solid #0097b2;
     border-radius: 20px;
-    background: #f0fdfa;
-    color: #1f2933;
+    background: #b3e5ef;
+    color: #242323;
     font-size: 1.75rem;
     font-weight: bold;
     cursor: pointer;
@@ -98,7 +130,7 @@
     flex: none;
     width: 28px;
     height: 28px;
-    border: 2px solid #1f2933;
+    border: 2px solid #242323;
     border-radius: 50%;
 }
 
@@ -120,13 +152,13 @@
     gap: 0.75rem;
     margin-bottom: 0.75rem;
     font-size: 2rem;
-    color: #0f766e;
+    color: #0097b2;
 }
 
 .progress-text {
     font-size: 1.25rem;
     font-weight: bold;
-    color: #1f2933;
+    color: #242323;
 }
 
 .picture-grid {
@@ -143,10 +175,10 @@
     width: 88px;
     height: 100px;
     padding: 0;
-    border: 3px solid #94a3b8;
+    border: 3px solid #0097b2;
     border-radius: 18px;
     background: #ffffff;
-    color: #1f2933;
+    color: #242323;
     cursor: pointer;
 }
 
