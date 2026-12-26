@@ -22,6 +22,9 @@ Each one is the simplest option that fits the demo flow. The user can change any
 | ST-15 | Which fonts do we use? | Fredoka for titles, Quicksand for text (both SIL OFL 1.1), in `codkid-assets/fonts/`. | Close to the worksheets, free to embed. Set once in `src/codkid/brand/theme.css`. |
 | ST-16 | What stays as upstream in the restyle? | Block colours, block text and the editor's own panels; they get only the teal frame. | Colours are part of reading code. Small upstream changes. |
 | ST-17 | What does the teacher see of a student's screen (O-18)? | A 480x360 JPEG of the stage (about 10 KB) and the step number, every 10 seconds. During a quiz it is the stage below the quiz. Nothing is sent before the lesson is open, or when the app is not on screen. | "Latest only; nothing else from the device." |
+| ST-18 | What can a teacher do in the `#view=` page (O-18)? | Look, run the game and even move blocks, but nothing is saved or sent. A reload shows the login: open the link again. | The token is taken out of the address and is not stored. |
+| ST-19 | How does a child play "Paint the Grid" (M-14)? | `be-a-computer`: tap the cells, then Check. The other modes: tap commands, then Run; the pen shows each step. Wrong tries are free. | Like the paper worksheet, and a finger is enough. |
+| ST-20 | Where do mini-game results go? | Nowhere: the score is only on the child's screen. | The API has no place for them; the teacher sees the winner in the room. |
 
 ## Known gaps
 

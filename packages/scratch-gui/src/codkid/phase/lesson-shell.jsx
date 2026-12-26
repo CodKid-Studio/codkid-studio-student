@@ -8,7 +8,8 @@
  *   quiz       the quiz, over the editor
  *   play       the finished game, without the editor (project-switch.js)
  *   gallery    the class gallery, or a friend's game (project-switch.js)
- *   others     the editor is covered by a message
+ *   waiting    a mini-game when the teacher sent one (minigame/), else a message
+ *   lock       a message
  */
 import PropTypes from 'prop-types';
 import React from 'react';
@@ -19,6 +20,7 @@ import ChallengeBar from '../challenge/challenge-bar.jsx';
 import {getEditor, whenEditorReady} from '../editor/editor-bridge.jsx';
 import Gallery from '../gallery/gallery.jsx';
 import StepGuide from '../guide/step-guide.jsx';
+import MINI_GAMES from '../minigame/mini-games';
 import Quiz from '../quiz/quiz.jsx';
 import AutoSave from '../save/auto-save';
 import StageShare from '../save/stage-share';
@@ -100,6 +102,7 @@ class LessonShell extends React.Component {
             editorReady: false,
             friend: null, // the work of the gallery that is open
             keys: [],
+            miniGame: null, // {id, type, data} from the teacher
             mode: null, // from the API; null until the first answer
             paused: false,
             phaseIndex: null,
@@ -149,7 +152,7 @@ class LessonShell extends React.Component {
         // Save before a game opens. ProjectSwitch does one after the other.
         if (this.state.mode !== prevState.mode) this.saveSoon();
         if (this.getGameKey() !== this.getGameKey(prevState)) this.switchProject();
-        const isHidden = state => !!this.getCover(state) || this.hasQuiz(state) ||
+        const isHidden = state => !!this.getCover(state) || this.hasQuiz(state) || !!this.getMiniGame(state) ||
             (state.mode === 'gallery' && !state.friend);
         if (isHidden(this.state) && !isHidden(prevState)) this.stopWork();
         if (['keys', 'mode', 'switching'].some(name => this.state[name] !== prevState[name])) {
@@ -172,6 +175,7 @@ class LessonShell extends React.Component {
             if (phase.materialId === this.props.lesson.material.id) {
                 this.setState(({friend}) => ({
                     friend: phase.mode === 'gallery' ? friend : null,
+                    miniGame: phase.miniGame || null,
                     mode: phase.mode,
                     paused: phase.paused,
                     phaseIndex: phase.phaseIndex
@@ -187,7 +191,9 @@ class LessonShell extends React.Component {
                 this.props.onSessionEnd();
                 return;
             }
-            if (error.code === 'no_lesson') this.setState({friend: null, mode: 'waiting', paused: false});
+            if (error.code === 'no_lesson') {
+                this.setState({friend: null, miniGame: null, mode: 'waiting', paused: false});
+            }
             // An API without phases: just build.
             if (error.code === 'not_found') this.setState({mode: 'guide', paused: false});
             // Offline: stay on the current screen and keep asking.
@@ -264,6 +270,7 @@ class LessonShell extends React.Component {
     getCover (state = this.state) {
         const {editorReady, mode, paused, switching} = state;
         if (paused) return {icon: 'eyes', lines: [messages.look]};
+        if (this.getMiniGame(state)) return null;
         if (mode === 'waiting') {
             const {title} = this.props.lesson.material;
             return {lines: [{...messages.mission, values: {title}}, messages.wait]};
@@ -280,6 +287,10 @@ class LessonShell extends React.Component {
             return {button: messages.retry, lines: [messages.failed], onButton: this.handleRetry};
         }
         return null;
+    }
+    // The component of the mini-game on the screen, or null.
+    getMiniGame ({miniGame, mode} = this.state) {
+        return (mode === 'waiting' && miniGame && MINI_GAMES[miniGame.type]) || null;
     }
     hasQuiz (state = this.state) {
         const {quiz} = this.getPhaseContent(state);
@@ -317,10 +328,11 @@ class LessonShell extends React.Component {
         this.props.api.sendProgress(step).catch(() => {});
     }
     render () {
-        const {challenge, friend, keys, mode, step} = this.state;
+        const {challenge, friend, keys, miniGame, mode, step} = this.state;
         const {challenges = [], quiz, shareQuestion} = this.getPhaseContent();
         const {steps} = this.props.lesson.material;
         const cover = this.getCover();
+        const MiniGame = this.getMiniGame();
         const isPlay = !!this.getGame();
         const showQuiz = this.hasQuiz();
         const showGallery = mode === 'gallery' && !friend;
@@ -353,13 +365,19 @@ class LessonShell extends React.Component {
                     className={isPlay ? styles.player : styles.editor}
                     ref={this.setBox}
                     // Keeps focus and taps out of a covered editor. React 16 passes it on as a string.
-                    inert={cover || showQuiz || showGallery ? '' : null}
+                    inert={cover || MiniGame || showQuiz || showGallery ? '' : null}
                 >{this.props.children}</div>
                 {(isPlay || mode === 'guide' || mode === 'challenge') && keys.length ? (
                     <KeyPad
                         compact={!isPlay}
                         keys={keys}
                         onKey={this.handleKey}
+                    />
+                ) : null}
+                {MiniGame ? (
+                    <MiniGame
+                        data={miniGame.data}
+                        key={miniGame.id}
                     />
                 ) : null}
                 {showQuiz ? (

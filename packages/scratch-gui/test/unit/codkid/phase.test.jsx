@@ -101,7 +101,7 @@ const makeApi = phase => {
     return api;
 };
 
-const settle = async (wrapper, ms = 40) => {
+const settle = async (wrapper, ms = 100) => {
     await new Promise(resolve => setTimeout(resolve, ms));
     wrapper.update();
 };
