@@ -1,6 +1,7 @@
 // CodKid: dev-only block visibility config from the URL. Must be the first import, so the config is
 // set before reducers/toolbox.js builds the initial toolbox.
 import '../codkid/block-visibility/auto-load-from-url';
+import '../codkid/brand/apply-brand'; // CodKid: no Scratch names or characters for students (S-14)
 import '../codkid/teacher-blocks/auto-load-from-url'; // CodKid: dev-only sample teacher blocks from the URL
 import React from 'react';
 // CodKid: ReactDOM is no longer imported here; renderAfterLogin (below) calls ReactDOM.render
@@ -11,6 +12,9 @@ import GUI from '../containers/gui.jsx';
 import HashParserHOC from '../lib/hash-parser-hoc.jsx';
 import log from '../lib/log.js';
 import {PLATFORM} from '../lib/platform.js';
+import editorBridgeHOC from '../codkid/editor/editor-bridge.jsx'; // CodKid: phase modes (S-15)
+import lessonConfig from '../codkid/lesson/lesson-config'; // CodKid: start with the lesson's project (S-02)
+import isProduct from '../codkid/brand/is-product'; // CodKid: branding (S-14)
 import renderAfterLogin from '../codkid/login/render-after-login.jsx'; // CodKid: student login (S-01)
 
 const onClickLogo = () => {
@@ -41,7 +45,9 @@ export default appTarget => {
     // the hierarchy of HOC constructor calls clearer here; it has nothing to do with redux's
     // ability to compose reducers.
     const WrappedGui = compose(
-        AppStateHOC,
+        // CodKid: lessonConfig puts the project of the open lesson into the editor's storage
+        component => AppStateHOC(component, false, lessonConfig),
+        editorBridgeHOC, // CodKid: lets the lesson screen around the editor reach its VM
         HashParserHOC
     )(GUI);
 
@@ -82,7 +88,7 @@ export default appTarget => {
             /> :
             <WrappedGui
                 canEditTitle
-                backpackVisible
+                backpackVisible={!isProduct()} // CodKid: no backpack for students
                 showComingSoon
                 backpackHost={backpackHost}
                 canSave={false}

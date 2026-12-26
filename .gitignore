@@ -133,3 +133,6 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# CodKid: output of codkid/build-pages.sh
+/build-pages

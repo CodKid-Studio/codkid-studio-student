@@ -1,6 +1,6 @@
 /**
- * Sample login data for development (S-01). Not real students. The API connection replaces this
- * through setLoginSource() in login-source.js.
+ * Sample login data for development (S-01). Not real students. Open the app with
+ * `?login=sample` to use it instead of the Student API.
  *
  * Every sample student's pictures are listed here so a developer can log in:
  *   Class 3A: Mia → cat, star, apple | Leo → dog, sun, car | Emma → fish, moon, tree

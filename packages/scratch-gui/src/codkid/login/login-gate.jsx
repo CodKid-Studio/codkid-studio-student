@@ -11,7 +11,7 @@ import {IntlProvider} from 'react-intl';
 
 import LoginScreen from './login-screen.jsx';
 import {getLoginSource} from './login-source';
-import {getSession, setSession, shouldShowLogin} from './session';
+import {getSession, setSession, shouldShowLogin, subscribeSession} from './session';
 
 const defaultEnabled = () => typeof window === 'object' && shouldShowLogin({
     search: window.location.search,
@@ -23,7 +23,17 @@ class LoginGate extends React.Component {
         super(props);
         const enabled = typeof props.enabled === 'boolean' ? props.enabled : defaultEnabled();
         this.state = {loggedIn: !enabled || !!getSession()};
+        this.enabled = enabled;
         this.handleLogin = this.handleLogin.bind(this);
+    }
+    componentDidMount () {
+        // clearSession() brings the login back, for example when the session ran out.
+        this.unsubscribe = subscribeSession(session => {
+            if (!session && this.enabled) this.setState({loggedIn: false});
+        });
+    }
+    componentWillUnmount () {
+        this.unsubscribe();
     }
     handleLogin (result) {
         setSession(result);
@@ -37,6 +47,7 @@ class LoginGate extends React.Component {
                 messages={{}}
             >
                 <LoginScreen
+                    card={this.props.card}
                     source={this.props.source || getLoginSource()}
                     onLogin={this.handleLogin}
                 />
@@ -46,6 +57,7 @@ class LoginGate extends React.Component {
 }
 
 LoginGate.propTypes = {
+    card: PropTypes.object, // from a login card's QR code (login-link.js)
     children: PropTypes.node,
     enabled: PropTypes.bool, // default: from the URL and the browser (session.js shouldShowLogin)
     source: PropTypes.object // default: getLoginSource()

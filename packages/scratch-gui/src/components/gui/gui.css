@@ -124,7 +124,7 @@
 
 .tab.is-selected {
     height: 90%;
-    color: $looks-secondary;
+    color: #242323; /* CodKid: teal on white is too light for small text */
     background-color: $ui-white;
     z-index: 4; /* Make sure selected is always above */
 }

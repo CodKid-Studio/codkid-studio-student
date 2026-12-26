@@ -1,0 +1,10 @@
+.wordmark {
+    font-family: ui-rounded, "Arial Rounded MT Bold", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 800;
+    color: #242323;
+    white-space: pre;
+}
+
+.k {
+    color: #0097b2;
+}

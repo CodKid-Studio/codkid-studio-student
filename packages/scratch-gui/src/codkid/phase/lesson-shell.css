@@ -1,0 +1,35 @@
+/* The lesson screen: an optional bar on top, then the editor or the finished game. */
+
+.shell {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.editor {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+
+.player {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 0;
+    overflow: hidden;
+    background: #b3e5ef;
+}
+
+/* The game has a fixed size. lesson-shell.jsx sets the scale that makes it fill the space. */
+.player > * {
+    flex: none;
+    transform: scale(var(--game-scale, 1));
+    transform-origin: top center;
+}
+
+/* No full screen in `play` mode: the key pad would be hidden. */
+.player [class*="stage-size-row"] {
+    display: none;
+}

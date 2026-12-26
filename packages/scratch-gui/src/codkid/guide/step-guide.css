@@ -1,0 +1,89 @@
+/* Step guide bar above the editor (S-06). Colours: docs/brand/brand-guide.md. */
+
+.guide {
+    position: relative;
+    z-index: 600; /* above the editor, whose blocks and menus go up to about 500 */
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 92px;
+    padding: 0.5rem 0.75rem;
+    box-sizing: border-box;
+    border: 4px solid #0097b2;
+    background: #ffffff;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #242323;
+}
+
+.guide p {
+    margin: 0;
+}
+
+.body {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.badge {
+    flex: none;
+    padding: 0.35rem 0.6rem;
+    border: 2px solid #0097b2;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+.text {
+    font-size: 1.35rem;
+    font-weight: bold;
+    line-height: 1.3;
+}
+
+.cordy {
+    height: 72px;
+}
+
+.button,
+.next-button {
+    flex: none;
+    min-width: 100px;
+    height: 60px;
+    padding: 0 1rem;
+    border: 3px solid #242323;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #242323;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.next-button {
+    background: #b3e5ef;
+}
+
+.button:disabled {
+    visibility: hidden;
+}
+
+.button:active,
+.next-button:active {
+    transform: scale(0.97);
+}
+
+.hints {
+    position: absolute;
+    top: 100%;
+    right: 0.75rem;
+    max-width: 560px;
+    padding: 0.75rem 1.25rem;
+    border: 3px solid #0097b2;
+    border-radius: 0 0 12px 12px;
+    background: #ffffff;
+    font-size: 1.25rem;
+    line-height: 1.5;
+}

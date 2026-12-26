@@ -1,0 +1,28 @@
+/* Full-screen lesson page. Colours: docs/brand/brand-guide.md. */
+
+.screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9000; /* above the editor, below the messages of notice-screen.css */
+    display: flex;
+    padding: 1rem;
+    box-sizing: border-box;
+    background: #0097b2;
+    color: #242323;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.card {
+    flex: 1;
+    padding: 1.25rem 1.5rem;
+    box-sizing: border-box;
+    border-radius: 12px;
+    background: #ffffff;
+    overflow-y: auto;
+}
+
+.title {
+    margin: 0 0 1rem;
+    text-align: center;
+    font-size: 1.75rem;
+}

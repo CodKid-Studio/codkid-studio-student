@@ -26,8 +26,9 @@ const typingFields = wrapper => document.body.querySelectorAll('input, textarea,
 
 const Editor = () => <div id="editor" />;
 
-const mountGate = (source = sampleLoginSource) => mount(
+const mountGate = (source = sampleLoginSource, card = null) => mount(
     <LoginGate
+        card={card}
         enabled
         source={source}
     >
@@ -142,6 +143,52 @@ describe('CodKid login screen (S-01)', () => {
         await settle(wrapper);
         expect(wrapper.text()).toContain('Class 9Z');
         expect(listClasses).toHaveBeenCalledTimes(2);
+    });
+
+    test('login card: goes straight to the pictures', async () => {
+        const wrapper = mountGate(sampleLoginSource, {classId: 'sample-class-3a', studentId: 'sample-mia'});
+        await settle(wrapper);
+        expect(step(wrapper)).toBe('pictures');
+        expect(wrapper.text()).toContain('Hi, Mia!');
+        // Not Mia? Back shows the names, then the classes.
+        tapButton(wrapper, 'Back');
+        expect(wrapper.text()).toContain('Leo');
+        tapButton(wrapper, 'Back');
+        await settle(wrapper);
+        expect(step(wrapper)).toBe('class');
+        expect(wrapper.text()).toContain('Class 4B');
+    });
+
+    test('login card of a student who left the class: shows the names', async () => {
+        const wrapper = mountGate(sampleLoginSource, {classId: 'sample-class-3a', studentId: 'gone'});
+        await settle(wrapper);
+        expect(step(wrapper)).toBe('name');
+        expect(wrapper.text()).toContain('Mia');
+    });
+
+    test('says why a list did not load', async () => {
+        const cases = [
+            ['no_school', 'Scan your login card.'],
+            ['not_found', 'Ask your teacher.'],
+            ['rate_limited', 'Wait a little. Then try again.'],
+            ['offline', 'Can\'t connect.']
+        ];
+        for (const [code, text] of cases) {
+            const listClasses = () => Promise.reject(Object.assign(new Error(code), {code}));
+            const wrapper = mountGate({...sampleLoginSource, listClasses});
+            await settle(wrapper);
+            expect(wrapper.text()).toContain(text);
+            expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+            wrapper.unmount();
+        }
+    });
+
+    test('a class without students: ask the teacher', async () => {
+        const wrapper = mountGate({...sampleLoginSource, listStudents: () => Promise.resolve([])});
+        await settle(wrapper);
+        tapButton(wrapper, 'Class 3A');
+        await settle(wrapper);
+        expect(wrapper.text()).toContain('Ask your teacher.');
     });
 
     test('renders the editor right away when the gate is off', () => {

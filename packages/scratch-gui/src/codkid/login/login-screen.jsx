@@ -11,9 +11,12 @@ import flow, {
     initialState, canGoBack,
     STEP_CLASS, STEP_NAME, STEP_PICTURES,
     STATUS_READY, STATUS_LOADING, STATUS_CHECKING, STATUS_OFFLINE,
-    LOAD_START, CLASSES_LOADED, STUDENTS_LOADED, LOAD_FAILED, PICK_CLASS, PICK_STUDENT,
+    OPEN_CARD, LOAD_START, CLASSES_LOADED, STUDENTS_LOADED, LOAD_FAILED, PICK_CLASS, PICK_STUDENT,
     TAP_PICTURE, CLEAR_PICTURES, LOGIN_REJECTED, BACK
 } from './login-flow';
+import Wordmark from '../brand/wordmark.jsx';
+import cordyUrl from '../../../../../codkid-assets/characters/cordy.svg';
+import {NO_SCHOOL} from './api-login-source';
 import {LOGIN_PICTURES, PICTURES_PER_KEY} from './pictures';
 import styles from './login-screen.css';
 
@@ -63,6 +66,21 @@ const messages = defineMessages({
         defaultMessage: 'Can\'t connect.',
         description: 'Student login screen (CodKid)'
     },
+    noSchool: {
+        id: 'codkid.login.noSchool',
+        defaultMessage: 'Scan your login card.',
+        description: 'Student login screen (CodKid)'
+    },
+    askTeacher: {
+        id: 'codkid.login.askTeacher',
+        defaultMessage: 'Ask your teacher.',
+        description: 'Student login screen (CodKid)'
+    },
+    busy: {
+        id: 'codkid.login.busy',
+        defaultMessage: 'Wait a little. Then try again.',
+        description: 'Student login screen (CodKid)'
+    },
     retry: {
         id: 'codkid.login.retry',
         defaultMessage: 'Try again',
@@ -78,6 +96,16 @@ const messages = defineMessages({
         defaultMessage: 'Back',
         description: 'Student login screen (CodKid)'
     },
+    copyright: {
+        id: 'codkid.login.copyright',
+        defaultMessage: '© CodKid',
+        description: 'Student login screen (CodKid)'
+    },
+    license: {
+        id: 'codkid.login.license',
+        defaultMessage: 'Source code and licenses',
+        description: 'Link to the public repository, on the login screen (CodKid)'
+    },
     checking: {
         id: 'codkid.login.checking',
         defaultMessage: 'Checking…',
@@ -92,6 +120,9 @@ const msg = (key, values) => (
     />
 );
 
+// AGPL-3.0: people who use the app must be able to get its source.
+const SOURCE_URL = 'https://github.com/CodKid-Studio/codkid-studio-student';
+
 const TITLES = {
     [STEP_CLASS]: () => msg('pickClass'),
     [STEP_NAME]: () => msg('tapName'),
@@ -100,7 +131,15 @@ const TITLES = {
 
 const ERRORS = {
     wrong_pictures: () => msg('wrongPictures'),
-    locked: () => msg('locked')
+    locked: () => msg('locked'),
+    rate_limited: () => msg('busy')
+};
+
+// Why a list did not load. Anything else is "Can't connect."
+const LOAD_ERRORS = {
+    [NO_SCHOOL]: () => msg('noSchool'),
+    not_found: () => msg('askTeacher'),
+    rate_limited: () => msg('busy')
 };
 
 class LoginScreen extends React.Component {
@@ -117,7 +156,8 @@ class LoginScreen extends React.Component {
     }
     componentDidMount () {
         this.mounted = true;
-        this.loadClasses();
+        if (this.props.card) this.openCard(this.props.card);
+        else this.loadClasses();
     }
     componentWillUnmount () {
         this.mounted = false;
@@ -130,13 +170,23 @@ class LoginScreen extends React.Component {
         this.dispatch({type: LOAD_START});
         return this.props.source.listClasses()
             .then(classes => this.dispatch({type: CLASSES_LOADED, classes}))
-            .catch(() => this.dispatch({type: LOAD_FAILED}));
+            .catch(e => this.dispatch({type: LOAD_FAILED, code: e.code}));
     }
     loadStudents (classId) {
         this.dispatch({type: LOAD_START});
         return this.props.source.listStudents(classId)
             .then(students => this.dispatch({type: STUDENTS_LOADED, classId, students}))
-            .catch(() => this.dispatch({type: LOAD_FAILED}));
+            .catch(e => this.dispatch({type: LOAD_FAILED, classId, code: e.code}));
+    }
+    // QR login card: go straight to the pictures. The names are still loaded, to greet the child.
+    // A card for a student who left the class ends on the name step.
+    openCard ({classId, studentId}) {
+        this.dispatch({type: OPEN_CARD, classId});
+        return this.loadStudents(classId).then(() => {
+            if (this.state.classId === classId && this.state.students.some(s => s.id === studentId)) {
+                this.dispatch({type: PICK_STUDENT, studentId});
+            }
+        });
     }
     checkPictures (picks) {
         const {classId, studentId} = this.state;
@@ -148,10 +198,13 @@ class LoginScreen extends React.Component {
                     this.dispatch({type: LOGIN_REJECTED, code: (result && result.code) || 'wrong_pictures'});
                 }
             })
-            .catch(() => this.dispatch({type: LOAD_FAILED}));
+            .catch(e => this.dispatch({type: LOAD_FAILED, code: e.code}));
     }
     handleBack () {
+        const {step, classes} = this.state;
         this.dispatch({type: BACK});
+        // After a login card the classes were never loaded.
+        if (step === STEP_NAME && classes.length === 0) this.loadClasses();
     }
     handleClear () {
         this.dispatch({type: CLEAR_PICTURES});
@@ -177,7 +230,9 @@ class LoginScreen extends React.Component {
     handleRetry () {
         const {step, classId} = this.state;
         if (step === STEP_CLASS) this.loadClasses();
-        else if (step === STEP_NAME) this.loadStudents(classId);
+        else if (step === STEP_NAME && this.props.card && this.props.card.classId === classId) {
+            this.openCard(this.props.card);
+        } else if (step === STEP_NAME) this.loadStudents(classId);
         else this.dispatch({type: CLEAR_PICTURES});
     }
     renderClasses () {
@@ -264,11 +319,11 @@ class LoginScreen extends React.Component {
         );
     }
     renderBody () {
-        const {step, status} = this.state;
+        const {step, status, error, classes, students} = this.state;
         if (status === STATUS_OFFLINE) {
             return (
                 <div className={styles.notice}>
-                    <p>{msg('offline')}</p>
+                    <p>{(LOAD_ERRORS[error] || (() => msg('offline')))()}</p>
                     <button
                         className={styles.bigButton}
                         type="button"
@@ -280,18 +335,32 @@ class LoginScreen extends React.Component {
         if (status === STATUS_LOADING) {
             return <p className={styles.notice}>{msg('loading')}</p>;
         }
+        if ((step === STEP_CLASS && !classes.length) || (step === STEP_NAME && !students.length)) {
+            return <p className={styles.notice}>{msg('askTeacher')}</p>;
+        }
         if (step === STEP_CLASS) return this.renderClasses();
         if (step === STEP_NAME) return this.renderStudents();
         return this.renderPictures();
     }
     render () {
         const {step, status, error} = this.state;
-        const errorMessage = error ? (ERRORS[error] || ERRORS.wrong_pictures)() : null;
+        // When a list did not load, renderBody() says why.
+        const errorMessage = error && status !== STATUS_OFFLINE ?
+            (ERRORS[error] || (() => msg('askTeacher')))() : null;
         return (
             <div
                 className={styles.screen}
                 data-step={step}
             >
+                <div className={styles.brand}>
+                    <img
+                        alt=""
+                        className={styles.cordy}
+                        draggable={false}
+                        src={cordyUrl}
+                    />
+                    <span className={styles.wordmark}><Wordmark /></span>
+                </div>
                 <div className={styles.card}>
                     <div className={styles.header}>
                         {canGoBack(this.state) ? (
@@ -321,12 +390,25 @@ class LoginScreen extends React.Component {
                     ) : null}
                     {this.renderBody()}
                 </div>
+                <div className={styles.credits}>
+                    <span>{msg('copyright')}</span>
+                    <a
+                        href={SOURCE_URL}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                    >{msg('license')}</a>
+                </div>
             </div>
         );
     }
 }
 
 LoginScreen.propTypes = {
+    // From the QR code of a login card (login-link.js).
+    card: PropTypes.shape({
+        classId: PropTypes.string.isRequired,
+        studentId: PropTypes.string.isRequired
+    }),
     onLogin: PropTypes.func.isRequired,
     source: PropTypes.shape({
         listClasses: PropTypes.func.isRequired,
