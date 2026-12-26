@@ -158,7 +158,7 @@ const buildConfig = baseConfig.clone()
         ...commonHtmlWebpackPluginOptions,
         chunks: ['gui'],
         template: 'src/playground/index.ejs',
-        title: 'Scratch 3.0 GUI'
+        title: 'CodKid Studio' // CodKid: product name
     }))
     .addPlugin(new HtmlWebpackPlugin({
         ...commonHtmlWebpackPluginOptions,
@@ -192,6 +192,11 @@ const buildConfig = baseConfig.clone()
         patterns: [
             {
                 from: 'static',
+                to: 'static'
+            },
+            // CodKid: page icon (src/playground/index.ejs)
+            {
+                from: '../../codkid-assets/characters/cordy.svg',
                 to: 'static'
             },
             {

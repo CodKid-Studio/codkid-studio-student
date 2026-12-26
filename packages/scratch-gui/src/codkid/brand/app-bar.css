@@ -1,0 +1,40 @@
+@import "../../css/units.css";
+
+.bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: $menu-bar-height;
+    padding: 0 0.75rem;
+    box-sizing: border-box;
+    background: #0097b2;
+    color: #242323;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 1.1rem;
+    font-weight: bold;
+}
+
+.brand,
+.title,
+.student {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 34px;
+    padding: 0 0.75rem;
+    border-radius: 8px;
+    background: #ffffff;
+    white-space: nowrap;
+}
+
+.brand {
+    font-size: 1.25rem;
+}
+
+.dot {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #242323;
+    border-radius: 50%;
+}

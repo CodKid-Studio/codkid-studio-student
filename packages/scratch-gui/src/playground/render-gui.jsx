@@ -1,6 +1,7 @@
 // CodKid: dev-only block visibility config from the URL. Must be the first import, so the config is
 // set before reducers/toolbox.js builds the initial toolbox.
 import '../codkid/block-visibility/auto-load-from-url';
+import '../codkid/brand/apply-brand'; // CodKid: no Scratch names or characters for students (S-14)
 import '../codkid/teacher-blocks/auto-load-from-url'; // CodKid: dev-only sample teacher blocks from the URL
 import React from 'react';
 // CodKid: ReactDOM is no longer imported here; renderAfterLogin (below) calls ReactDOM.render
@@ -13,6 +14,7 @@ import log from '../lib/log.js';
 import {PLATFORM} from '../lib/platform.js';
 import editorBridgeHOC from '../codkid/editor/editor-bridge.jsx'; // CodKid: phase modes (S-15)
 import lessonConfig from '../codkid/lesson/lesson-config'; // CodKid: start with the lesson's project (S-02)
+import isProduct from '../codkid/brand/is-product'; // CodKid: branding (S-14)
 import renderAfterLogin from '../codkid/login/render-after-login.jsx'; // CodKid: student login (S-01)
 
 const onClickLogo = () => {
@@ -86,7 +88,7 @@ export default appTarget => {
             /> :
             <WrappedGui
                 canEditTitle
-                backpackVisible
+                backpackVisible={!isProduct()} // CodKid: no backpack for students
                 showComingSoon
                 backpackHost={backpackHost}
                 canSave={false}

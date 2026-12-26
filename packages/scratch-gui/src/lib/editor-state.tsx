@@ -2,6 +2,7 @@ import {createStore, combineReducers, compose, Store} from 'redux';
 import localesReducer, {initLocale, localesInitialState} from '../reducers/locales';
 import locales from 'scratch-l10n';
 import {detectLocale} from './detect-locale';
+import getStudentLocale from '../codkid/brand/locale'; // CodKid: language of the class, not of the iPad
 import {GUIConfig} from '../gui-config';
 
 interface WindowWithDevtools {
@@ -39,7 +40,8 @@ export class EditorState {
         let enhancer;
 
         let initializedLocales = localesInitialState;
-        const locale = detectLocale(Object.keys(locales));
+        // CodKid: getStudentLocale
+        const locale = getStudentLocale(window.location.search) || detectLocale(Object.keys(locales));
         if (locale !== 'en') {
             initializedLocales = initLocale(initializedLocales, locale);
         }
