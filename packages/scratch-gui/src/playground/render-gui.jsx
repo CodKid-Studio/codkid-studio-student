@@ -11,6 +11,7 @@ import GUI from '../containers/gui.jsx';
 import HashParserHOC from '../lib/hash-parser-hoc.jsx';
 import log from '../lib/log.js';
 import {PLATFORM} from '../lib/platform.js';
+import lessonConfig from '../codkid/lesson/lesson-config'; // CodKid: start with the lesson's project (S-02)
 import renderAfterLogin from '../codkid/login/render-after-login.jsx'; // CodKid: student login (S-01)
 
 const onClickLogo = () => {
@@ -41,7 +42,8 @@ export default appTarget => {
     // the hierarchy of HOC constructor calls clearer here; it has nothing to do with redux's
     // ability to compose reducers.
     const WrappedGui = compose(
-        AppStateHOC,
+        // CodKid: lessonConfig puts the project of the open lesson into the editor's storage
+        component => AppStateHOC(component, false, lessonConfig),
         HashParserHOC
     )(GUI);
 
