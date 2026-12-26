@@ -16,6 +16,8 @@ Each one is the simplest option that fits the demo flow. The user can change any
 | ST-09 | Which sprites, backdrops and sounds can be added? | Cordy, a white backdrop and one sound. | The library API (S-14, M-10) does not exist yet. |
 | ST-10 | Can a quiz answer be changed? | Wrong answers can be tried again. A right answer ends the question. | The API replaces the old answer. |
 | ST-11 | Is the upstream menu bar shown? | Only to WebDriver, for the upstream integration tests. Students get the CodKid bar. | It has the upstream logo and menus that students do not need. |
+| ST-12 | How do seat students log in? | Like any student: the API's first name is "Seat 1" to "Seat 10". The app sorts by number. | No special case, so personal accounts work the same way later. |
+| ST-13 | What is put on Cloudflare Pages? | Only the student app page, built by `codkid/build-pages.sh`. | The full upstream build has files that are too big, and pages with upstream names. |
 
 ## Known gaps
 

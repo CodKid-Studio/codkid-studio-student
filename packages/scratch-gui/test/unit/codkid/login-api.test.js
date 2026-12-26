@@ -97,6 +97,12 @@ describe('CodKid API login source', () => {
         expect(await source.login(attempt)).toEqual({ok: true, token: 't', expiresAt: 'later', student});
     });
 
+    test('sorts seats by number', async () => {
+        const seats = ['Seat 1', 'Seat 10', 'Seat 2'].map(firstName => ({id: firstName, firstName}));
+        const students = await withFetch(() => answer(200, {students: seats})).listStudents(CLASS_ID);
+        expect(students.map(s => s.firstName)).toEqual(['Seat 1', 'Seat 2', 'Seat 10']);
+    });
+
     test('login: API codes are answers, offline is a rejection', async () => {
         expect(await withFetch(() => failure(401, 'wrong_pictures')).login(attempt))
             .toEqual({ok: false, code: 'wrong_pictures'});

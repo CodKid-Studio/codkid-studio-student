@@ -6,6 +6,9 @@ import {OFFLINE, StudentApiError} from '../api/student-api';
 /** Error code when the app was opened without a school link and none is remembered. */
 const NO_SCHOOL = 'no_school';
 
+// Seat 2 comes before Seat 10.
+const byName = (a, b) => a.firstName.localeCompare(b.firstName, 'en', {numeric: true});
+
 /**
  * @param {object} api - from createStudentApi()
  * @param {?string} tenant - school code, or null when unknown
@@ -17,7 +20,7 @@ const createApiLoginSource = (api, tenant) => ({
         return api.listClasses(tenant).then(body => body.classes);
     },
     listStudents (classId) {
-        return api.listStudents(classId).then(body => body.students);
+        return api.listStudents(classId).then(body => body.students.slice().sort(byName));
     },
     login (attempt) {
         return api.login(attempt).then(
