@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: CodKid Studio — Student API
-  version: 1.3.0
+  version: 1.4.0
   description: |
     The only interface between the student app (AGPL, separate repository) and the platform.
     The student app must not import code from the platform; it uses these HTTP endpoints only.
@@ -36,6 +36,41 @@ components:
         Session token from `POST /student/login` (HS256, 2 hours by default).
         It stops working when the teacher re-issues the student's picture key.
   schemas:
+    PaintGridGame:
+      type: object
+      required: [id, type, data]
+      properties:
+        id: { type: string, format: uuid }
+        type: { const: paint-grid }
+        data:
+          type: object
+          required: [mode, size, problems]
+          description: |
+            The computer starts on cell 0, top left (star). `draw` paints the cell; drawing twice
+            stays black. A move off the grid does nothing.
+          properties:
+            mode:
+              type: string
+              enum: [be-a-computer, lets-program, programming-battle]
+              description: |
+                `be-a-computer`: show the commands, the child paints the grid.
+                `lets-program`: show the picture, the child makes the commands.
+                `programming-battle`: the same, and the fewest commands win.
+            size: { type: integer, enum: [3, 5] }
+            problems:
+              type: array
+              items:
+                type: object
+                required: [commands, cells]
+                properties:
+                  commands:
+                    type: array
+                    items: { type: string, enum: [left, right, up, down, draw] }
+                    description: Empty when the child makes the commands.
+                  cells:
+                    type: array
+                    items: { type: integer, minimum: 0, maximum: 24 }
+                    description: Black cells of the finished picture, sorted. Row * size + column.
     Error:
       type: object
       required: [error]
@@ -355,6 +390,7 @@ paths:
                     phaseStartedAt,
                     paused,
                     serverTime,
+                    miniGame,
                   ]
                 properties:
                   materialId: { type: string, format: uuid }
@@ -369,6 +405,14 @@ paths:
                     type: string
                     format: date-time
                     description: Use it instead of the device clock to show the time left.
+                  miniGame:
+                    description: |
+                      Warm-up mini-game sent by the teacher (M-14), or null. Show it instead of the
+                      waiting screen. Same `id` = the same game: keep the child's progress.
+                      Ignore an unknown `type`.
+                    oneOf:
+                      - type: 'null'
+                      - $ref: '#/components/schemas/PaintGridGame'
         '401': { $ref: '#/components/responses/Error' }
         '404':
           description: '`no_lesson`'
