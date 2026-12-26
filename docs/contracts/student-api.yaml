@@ -33,7 +33,7 @@ components:
       scheme: bearer
       bearerFormat: JWT
       description: |
-        Session token from `POST /student/login` (HS256, 4 hours by default).
+        Session token from `POST /student/login` (HS256, 2 hours by default).
         It stops working when the teacher re-issues the student's picture key.
   schemas:
     Error:
