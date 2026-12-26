@@ -24,13 +24,14 @@ const subscribeSession = listener => {
  * Whether the login screen comes first. Two ways to skip it:
  *   - `?login=off` in the URL (developers);
  *   - a WebDriver-controlled browser, so the upstream integration tests (selenium against
- *     build/index.html) still reach the editor. `?login=on` shows it there too.
+ *     build/index.html) still reach the editor. `?login=on` shows it there too, and
+ *     so does `?login=sample` (sample data, see configure-login.js).
  * @param {{search: string, webdriver: boolean}} env - location.search and navigator.webdriver
  * @returns {boolean} true to show the login screen
  */
 const shouldShowLogin = ({search = '', webdriver = false} = {}) => {
-    const match = /[?&]login=(on|off)(?:&|$)/.exec(search);
-    if (match) return match[1] === 'on';
+    const match = /[?&]login=(on|off|sample)(?:&|$)/.exec(search);
+    if (match) return match[1] !== 'off';
     return !webdriver;
 };
 

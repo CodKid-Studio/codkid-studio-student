@@ -37,6 +37,7 @@ class LoginGate extends React.Component {
                 messages={{}}
             >
                 <LoginScreen
+                    card={this.props.card}
                     source={this.props.source || getLoginSource()}
                     onLogin={this.handleLogin}
                 />
@@ -46,6 +47,7 @@ class LoginGate extends React.Component {
 }
 
 LoginGate.propTypes = {
+    card: PropTypes.object, // from a login card's QR code (login-link.js)
     children: PropTypes.node,
     enabled: PropTypes.bool, // default: from the URL and the browser (session.js shouldShowLogin)
     source: PropTypes.object // default: getLoginSource()
