@@ -7,7 +7,7 @@
  */
 const OFFLINE = 'offline';
 const TIMEOUT_MS = 10000;
-const DOWNLOAD_TIMEOUT_MS = 60000; // project files can be large and classroom Wi-Fi slow
+const FILE_TIMEOUT_MS = 60000; // project files can be large and classroom Wi-Fi slow
 
 class StudentApiError extends Error {
     constructor (code, status, message) {
@@ -71,7 +71,7 @@ const createStudentApi = ({
         }
         return body;
     };
-    const request = (path, options = {}) => withTimeout(send(path, options), timeoutMs);
+    const request = (path, options = {}, ms = timeoutMs) => withTimeout(send(path, options), ms);
 
     const authorized = () => ({headers: {Authorization: `Bearer ${getToken()}`}});
     const put = (path, body) => request(path, {
@@ -97,7 +97,28 @@ const createStudentApi = ({
         getQuizAnswers: () => request('/student/quiz', authorized()),
         answerQuiz: (questionIndex, answer) => put(`/student/quiz/${questionIndex}`, {answer}),
         sendProgress: stepIndex => put('/student/progress', {stepIndex}),
-        downloadProject: url => withTimeout(download(url), DOWNLOAD_TIMEOUT_MS),
+        saveProject: (project, thumbnail) => {
+            const body = new FormData();
+            body.append('project', project, 'project.sb3');
+            if (thumbnail) body.append('thumbnail', thumbnail, 'thumbnail.png');
+            return request('/student/projects/current', {method: 'PUT', ...authorized(), body}, FILE_TIMEOUT_MS);
+        },
+        shareWork: title => put('/student/gallery/mine', {title}),
+        getGallery: async () => {
+            const {works, myStamps} = await request('/student/gallery', authorized());
+            return {
+                myStamps,
+                works: works.map(work => ({
+                    ...work,
+                    thumbnailUrl: work.thumbnailUrl && reachableUrl(work.thumbnailUrl, baseUrl)
+                }))
+            };
+        },
+        getWorkUrl: async workId => (
+            await request(`/student/gallery/${encodeURIComponent(workId)}`, authorized())
+        ).projectUrl,
+        giveStamp: (stamp, workId) => put(`/student/gallery/stamps/${stamp}`, {workId}),
+        downloadProject: url => withTimeout(download(url), FILE_TIMEOUT_MS),
         listClasses: tenantCode =>
             request(`/student/tenants/${encodeURIComponent(tenantCode)}/classes`),
         listStudents: classId =>

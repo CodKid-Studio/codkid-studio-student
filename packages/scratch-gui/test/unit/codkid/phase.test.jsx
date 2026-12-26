@@ -10,7 +10,9 @@ import KeyPad from '../../../src/codkid/phase/key-pad.jsx';
 import LessonShell from '../../../src/codkid/phase/lesson-shell.jsx';
 import getProjectKeys from '../../../src/codkid/phase/project-keys';
 import {shuffledIndexes} from '../../../src/codkid/quiz/quiz.jsx';
-import SampleSwitch from '../../../src/codkid/phase/sample-switch';
+import ProjectSwitch from '../../../src/codkid/phase/project-switch';
+import AutoSave, {dataUrlToBlob} from '../../../src/codkid/save/auto-save';
+import {keepThumbnails} from '../../../src/codkid/gallery/gallery.jsx';
 
 const lesson = {
     material: {
@@ -48,6 +50,9 @@ const makeEditor = () => {
                 editor.vm.project = project;
                 return Promise.resolve();
             }),
+            listeners: [],
+            on: (name, listener) => editor.vm.listeners.push(listener),
+            removeListener: jest.fn(),
             postIOData: jest.fn(),
             saveProjectSb3: jest.fn(() => {
                 const saved = editor.vm.project;
@@ -58,6 +63,17 @@ const makeEditor = () => {
     };
     return editor;
 };
+
+const makeWork = (id, firstName, extra) => ({
+    id,
+    firstName,
+    mine: false,
+    displayColor: '#e5527a',
+    title: `${firstName} game`,
+    thumbnailUrl: null,
+    stamps: {good: 1, like: 0, best: 0},
+    ...extra
+});
 
 const makeApi = phase => {
     const api = {
@@ -70,7 +86,15 @@ const makeApi = phase => {
             questionIndex,
             correct: answer.join() === ['0', '0,1,2'][questionIndex]
         })),
-        sendProgress: jest.fn(() => Promise.resolve(null))
+        sendProgress: jest.fn(() => Promise.resolve(null)),
+        saveProject: jest.fn(() => Promise.resolve({})),
+        shareWork: jest.fn(() => Promise.resolve(null)),
+        getGallery: jest.fn(() => Promise.resolve({
+            works: [makeWork('w1', 'Leo'), makeWork('w2', 'Mia')],
+            myStamps: {good: 'w1', like: null, best: null}
+        })),
+        getWorkUrl: jest.fn(id => Promise.resolve(`http://files/${id}.sb3`)),
+        giveStamp: jest.fn(() => Promise.resolve(null))
     };
     return api;
 };
@@ -291,6 +315,65 @@ describe('CodKid lesson content modes (S-15, S-16, S-17)', () => {
         expect(wrapper.text()).toContain('Look at your teacher.');
     });
 
+    test('gallery: stamps, a friend\'s game and back', async () => {
+        const api = await mountMode({mode: 'gallery'});
+        const {vm} = getEditor();
+        const stamp = (kind, id) => wrapper.find(`button[data-stamp="${kind}"][data-work="${id}"]`);
+        expect(isInert()).toBe(true);
+        expect(wrapper.text()).toContain('Class gallery');
+        expect(stamp('good', 'w1').prop('aria-pressed')).toBe(true);
+        stamp('best', 'w2').simulate('click');
+        await settle(wrapper);
+        stamp('good', 'w1').simulate('click'); // take it back
+        await settle(wrapper);
+        expect(api.giveStamp.mock.calls).toEqual([['best', 'w2'], ['good', null]]);
+
+        wrapper.find('button[data-work="w2"]').first()
+            .simulate('click');
+        await settle(wrapper);
+        expect(api.downloadProject).toHaveBeenLastCalledWith('http://files/w2.sb3');
+        expect(vm.project).toBe('the game');
+        expect(wrapper.text()).toContain('Mia game');
+        expect(isInert()).toBe(false);
+        click(wrapper, 'Gallery');
+        await settle(wrapper);
+        expect(vm.project).toBe('my work');
+        expect(wrapper.text()).toContain('Class gallery');
+    });
+
+    test('gallery: a new phase closes the friend\'s game', async () => {
+        const api = await mountMode({mode: 'gallery'});
+        const {vm} = getEditor();
+        wrapper.find('button[data-work="w1"]').first()
+            .simulate('click');
+        await settle(wrapper);
+        expect(vm.project).toBe('the game');
+        api.phase = {...api.phase, mode: 'guide'};
+        await settle(wrapper);
+        expect(vm.project).toBe('my work');
+        expect(wrapper.text()).toContain('Step 1 of 2');
+    });
+
+    test('gallery: shares the saved work with two words', async () => {
+        const api = await mountMode({mode: 'gallery'});
+        const share = () => wrapper.find('button').filterWhere(b => b.text() === 'Share');
+        expect(share().prop('disabled')).toBe(true);
+        wrapper.find('button[data-word="Super"]').simulate('click');
+        wrapper.find('button[data-word="Race"]').simulate('click');
+        api.getGallery.mockReturnValue(Promise.resolve({
+            works: [makeWork('w3', 'Aiko', {mine: true, title: 'Super Race'})],
+            myStamps: {good: null, like: null, best: null}
+        }));
+        share().simulate('click');
+        await settle(wrapper);
+        expect(api.saveProject).toHaveBeenCalledTimes(1);
+        expect(api.shareWork).toHaveBeenCalledWith('Super Race');
+        expect(wrapper.text()).toContain('My game');
+        expect(wrapper.find('button[data-word]')).toHaveLength(0);
+        // No stamps on my own work.
+        wrapper.find('button[data-stamp]').forEach(b => expect(b.prop('disabled')).toBe(true));
+    });
+
     test('challenge: cards over the editor, kept through a break', async () => {
         const api = await mountMode({mode: 'challenge', phaseIndex: 1});
         expect(isInert()).toBe(false);
@@ -309,6 +392,17 @@ describe('CodKid lesson content modes (S-15, S-16, S-17)', () => {
     });
 });
 
+describe('CodKid gallery pictures', () => {
+    test('gallery: unchanged pictures keep their URL', () => {
+        const old = [makeWork('w1', 'Leo', {thumbnailUrl: 'http://f/1.png?token=a'})];
+        const next = [makeWork('w1', 'Leo', {thumbnailUrl: 'http://f/1.png?token=b'})];
+        const changed = [makeWork('w1', 'Leo', {thumbnailUrl: 'http://f/2.png?token=b'})];
+        expect(keepThumbnails(next, old)[0].thumbnailUrl).toBe('http://f/1.png?token=a');
+        expect(keepThumbnails(changed, old)[0].thumbnailUrl).toBe('http://f/2.png?token=b');
+        expect(keepThumbnails(next, null)[0].thumbnailUrl).toBe('http://f/1.png?token=b');
+    });
+});
+
 describe('CodKid quiz order', () => {
     test('order items never start in the right order', () => {
         for (let i = 0; i < 50; i++) {
@@ -319,16 +413,17 @@ describe('CodKid quiz order', () => {
     });
 });
 
-describe('CodKid sample switch', () => {
-    const open = editor => new SampleSwitch(makeApi(), () => Promise.resolve(editor));
+describe('CodKid project switch', () => {
+    const game = {key: 'g1', getUrl: () => Promise.resolve('http://files/g1.sb3')};
+    const open = editor => new ProjectSwitch(makeApi(), () => Promise.resolve(editor));
 
     test('quick changes end on the last one with the work intact', async () => {
         const editor = makeEditor();
-        const sampleSwitch = open(editor);
-        sampleSwitch.show(true);
-        sampleSwitch.show(false);
-        sampleSwitch.show(true);
-        await sampleSwitch.show(false);
+        const projectSwitch = open(editor);
+        projectSwitch.show(game);
+        projectSwitch.show(null);
+        projectSwitch.show(game);
+        await projectSwitch.show(null);
         expect(editor.vm.project).toBe('my work');
     });
 
@@ -338,22 +433,101 @@ describe('CodKid sample switch', () => {
             editor.vm.project = 'half a game';
             return Promise.reject(new Error('bad file'));
         });
-        const error = await open(editor).show(true)
+        const error = await open(editor).show(game)
             .then(() => null, e => e);
         expect(error.message).toBe('bad file');
         expect(editor.vm.project).toBe('my work');
         expect(editor.onSetPlayer).toHaveBeenLastCalledWith(false);
     });
 
+    test('from one game to another, the work stays the same', async () => {
+        const editor = makeEditor();
+        const projectSwitch = open(editor);
+        await projectSwitch.show(game);
+        await projectSwitch.show({...game, key: 'g2'});
+        await projectSwitch.show(null);
+        expect(editor.vm.saveProjectSb3).toHaveBeenCalledTimes(1);
+        expect(editor.vm.project).toBe('my work');
+    });
+
     test('work that does not come back is kept for another try', async () => {
         const editor = makeEditor();
-        const sampleSwitch = open(editor);
-        await sampleSwitch.show(true);
+        const projectSwitch = open(editor);
+        await projectSwitch.show(game);
         editor.vm.loadProject.mockImplementationOnce(() => Promise.reject(new Error('busy')));
-        await sampleSwitch.show(false).then(null, () => {});
+        await projectSwitch.show(null).then(null, () => {});
         expect(editor.vm.project).toBe('the game');
-        await sampleSwitch.show(false);
+        await projectSwitch.show(null);
         expect(editor.vm.project).toBe('my work');
+    });
+});
+
+describe('CodKid auto-save (S-07)', () => {
+    const setup = options => {
+        const editor = makeEditor();
+        const api = makeApi();
+        const projectSwitch = new ProjectSwitch(api, () => Promise.resolve(editor));
+        const autoSave = new AutoSave({api, materialId: 'm1', projectSwitch, idleMs: 5, intervalMs: 5, ...options});
+        autoSave.start(editor.vm);
+        return {api, autoSave, projectSwitch, change: () => editor.vm.listeners.forEach(listener => listener())};
+    };
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+    test('many changes make one save', async () => {
+        const {api, autoSave, change} = setup();
+        change();
+        change();
+        change();
+        await wait(40);
+        expect(api.saveProject).toHaveBeenCalledTimes(1);
+        await autoSave.save(); // nothing new
+        expect(api.saveProject).toHaveBeenCalledTimes(1);
+        await autoSave.save(true);
+        expect(api.saveProject).toHaveBeenCalledTimes(2);
+        autoSave.stop();
+    });
+
+    test('waits between saves', async () => {
+        const {api, autoSave, change} = setup({intervalMs: 10000});
+        change();
+        await wait(30);
+        change();
+        await wait(30);
+        expect(api.saveProject).toHaveBeenCalledTimes(1);
+        autoSave.stop();
+    });
+
+    test('tries again after a failed save', async () => {
+        const {api, autoSave, change} = setup();
+        api.saveProject.mockImplementationOnce(() => Promise.reject(new StudentApiError('offline', 0)));
+        change();
+        await wait(60);
+        expect(api.saveProject).toHaveBeenCalledTimes(2);
+        autoSave.stop();
+    });
+
+    test('never saves a game as the work', async () => {
+        const {api, autoSave, projectSwitch, change} = setup();
+        await projectSwitch.show({key: 'g', getUrl: () => Promise.resolve('u')});
+        change();
+        await autoSave.save(true);
+        await wait(30);
+        expect(api.saveProject).not.toHaveBeenCalled();
+        autoSave.stop();
+    });
+
+    test('never saves into another material', async () => {
+        const {api, autoSave} = setup();
+        api.phase = {...api.phase, materialId: 'm2'};
+        await autoSave.save(true);
+        expect(api.saveProject).not.toHaveBeenCalled();
+        autoSave.stop();
+    });
+
+    test('makes a PNG file from a snapshot', () => {
+        const blob = dataUrlToBlob(`data:image/png;base64,${btoa('png!')}`);
+        expect(blob.type).toBe('image/png');
+        expect(blob.size).toBe(4);
     });
 });
 

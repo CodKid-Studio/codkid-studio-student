@@ -1,0 +1,130 @@
+.question,
+.note,
+.share-title {
+    margin: 0 0 1rem;
+    text-align: center;
+    font-size: 1.35rem;
+    font-weight: bold;
+}
+
+.share {
+    margin-bottom: 1.25rem;
+    padding: 1rem;
+    border: 3px solid #0097b2;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.words {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.word,
+.share-button,
+.play,
+.stamp {
+    min-height: 48px;
+    border: 3px solid #242323;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #242323;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.word {
+    min-width: 96px;
+}
+
+.word[aria-pressed="true"],
+.stamp[aria-pressed="true"],
+.share-button,
+.play {
+    background: #b3e5ef;
+}
+
+.word[aria-pressed="true"] {
+    text-decoration: underline;
+}
+
+.share-button {
+    min-width: 200px;
+    min-height: 60px;
+    font-size: 1.35rem;
+}
+
+.share-button:disabled {
+    opacity: 0.5;
+}
+
+.works {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.work {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border: 3px solid #0097b2;
+    border-radius: 12px;
+}
+
+.work p {
+    margin: 0;
+}
+
+.thumbnail {
+    width: 100%;
+    height: 160px;
+    border-radius: 8px;
+    background: #e0f4f8;
+    object-fit: contain;
+}
+
+.work-title {
+    font-size: 1.25rem;
+    font-weight: bold;
+}
+
+.author {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.dot {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #242323;
+    border-radius: 50%;
+}
+
+.stamps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.4rem;
+}
+
+.stamp {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 72px;
+    padding: 0.25rem 0;
+    font-size: 0.95rem;
+}
+
+.count {
+    font-size: 1.1rem;
+}
