@@ -1,13 +1,15 @@
 /**
  * After the login: opens the lesson the teacher started (S-02), and renders its children (the
- * editor) only when it is ready. While no lesson is started, the child waits here and the app
- * keeps asking, so the lesson opens by itself.
+ * editor, inside the LessonShell that follows the teacher) only when it is ready. While no lesson
+ * is started, the child waits here and the app keeps asking, so the lesson opens by itself.
  */
 import PropTypes from 'prop-types';
 import React from 'react';
 import {defineMessages} from 'react-intl';
 
+import LessonShell from '../phase/lesson-shell.jsx';
 import NoticeScreen from '../screens/notice-screen.jsx';
+import {getLesson} from './lesson-store';
 import loadLesson from './load-lesson';
 
 const POLL_MS = 10000;
@@ -87,7 +89,15 @@ class LessonGate extends React.Component {
     render () {
         switch (this.state.status) {
         case STATUS_OPEN:
-            return this.props.children;
+            if (!this.props.api) return this.props.children;
+            return (
+                <LessonShell
+                    api={this.props.api}
+                    lesson={getLesson()}
+                    onLessonChange={this.handleRetry}
+                    onSessionEnd={this.props.onSessionEnd}
+                >{this.props.children}</LessonShell>
+            );
         case STATUS_WAITING:
             return (
                 <NoticeScreen

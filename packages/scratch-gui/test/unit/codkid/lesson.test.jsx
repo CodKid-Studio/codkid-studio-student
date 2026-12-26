@@ -23,6 +23,7 @@ const makeBundle = (extra = {}) => ({
 
 const makeApi = (extra = {}) => ({
     getLesson: jest.fn(() => Promise.resolve(makeBundle())),
+    getPhase: jest.fn(() => Promise.resolve({materialId: 'm1', mode: 'guide', paused: false})),
     downloadProject: jest.fn(url => Promise.resolve(`file of ${url}`)),
     ...extra
 });
@@ -141,6 +142,17 @@ describe('CodKid lesson (S-02, S-03)', () => {
 });
 
 describe('CodKid lesson API calls', () => {
+    test('finds the files of a local platform from another device', async () => {
+        const fetch = jest.fn(() => Promise.resolve({ok: true, status: 200, arrayBuffer: () => Promise.resolve('b')}));
+        const api = createStudentApi({baseUrl: 'http://codkid-dev:3000', fetch});
+        await api.downloadProject('http://127.0.0.1:54321/storage/v1/a.sb3?token=t');
+        await api.downloadProject('https://files.example.com/a.sb3');
+        expect(fetch.mock.calls.map(call => call[0])).toEqual([
+            'http://codkid-dev:54321/storage/v1/a.sb3?token=t',
+            'https://files.example.com/a.sb3'
+        ]);
+    });
+
     test('sends the token to the API, but never to the file storage', async () => {
         const fetch = jest.fn(() => Promise.resolve({
             ok: true,
