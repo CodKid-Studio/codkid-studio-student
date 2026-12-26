@@ -8,6 +8,16 @@
     padding: 0.75rem;
 }
 
+.compact {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.25rem;
+    border-top: 4px solid #0097b2;
+    background: #e0f4f8;
+}
+
 .key {
     min-width: 96px;
     height: 80px;
@@ -27,4 +37,9 @@
 
 .key:active {
     background: #b3e5ef;
+}
+
+.compact .key {
+    height: 48px;
+    font-size: 1.5rem;
 }

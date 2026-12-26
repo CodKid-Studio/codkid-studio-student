@@ -9,6 +9,7 @@ import StepGuide, {toLines} from '../../../src/codkid/guide/step-guide.jsx';
 import KeyPad from '../../../src/codkid/phase/key-pad.jsx';
 import LessonShell from '../../../src/codkid/phase/lesson-shell.jsx';
 import getProjectKeys from '../../../src/codkid/phase/project-keys';
+import {shuffledIndexes} from '../../../src/codkid/quiz/quiz.jsx';
 import SampleSwitch from '../../../src/codkid/phase/sample-switch';
 
 const lesson = {
@@ -19,7 +20,17 @@ const lesson = {
             {text: 'Tap the frog. Watch it.', hints: ['It is green.']},
             {text: 'Snap a block.', hints: []}
         ]
-    }
+    },
+    phases: [
+        {mode: 'quiz', quiz: [
+            {type: 'choice', question: 'Which one runs?', choices: ['Frog', 'Rock']},
+            {type: 'order', question: 'What comes first?', items: ['one', 'two', 'three']}
+        ], challenges: []},
+        {mode: 'challenge', quiz: [], challenges: [
+            {level: 'easy', text: 'Make it jump.'},
+            {level: 'hard', text: 'Make it fly.'}
+        ]}
+    ]
 };
 
 const keyBlock = name => ({opcode: 'event_whenkeypressed', fields: {KEY_OPTION: {name: 'KEY_OPTION', value: name}}});
@@ -53,7 +64,13 @@ const makeApi = phase => {
         phase: {materialId: 'm1', mode: 'guide', paused: false, ...phase},
         getPhase: jest.fn(() => (api.phase instanceof Error ? Promise.reject(api.phase) : Promise.resolve(api.phase))),
         getLesson: jest.fn(() => Promise.resolve({sampleUrl: 'http://files/sample.sb3'})),
-        downloadProject: jest.fn(() => Promise.resolve('the game'))
+        downloadProject: jest.fn(() => Promise.resolve('the game')),
+        getQuizAnswers: jest.fn(() => Promise.resolve({answers: []})),
+        answerQuiz: jest.fn((questionIndex, answer) => Promise.resolve({
+            questionIndex,
+            correct: answer.join() === ['0', '0,1,2'][questionIndex]
+        })),
+        sendProgress: jest.fn(() => Promise.resolve(null))
     };
     return api;
 };
@@ -117,6 +134,7 @@ describe('CodKid lesson shell (S-15)', () => {
         api.phase = {...api.phase, mode: 'guide'};
         await settle(wrapper);
         expect(covered()).toBe(false);
+        expect(api.sendProgress.mock.calls).toEqual([[1]]);
         expect(wrapper.text()).toContain('Step 2 of 2');
         expect(wrapper.find('#editor').getDOMNode()).toBe(editorNode);
         expect(editorNode.parentNode.hasAttribute('inert')).toBe(false);
@@ -189,6 +207,115 @@ describe('CodKid lesson shell (S-15)', () => {
         mountShell(makeApi(), {onSessionEnd}).props().api.phase = new StudentApiError('unauthorized', 401);
         await settle(wrapper);
         expect(onSessionEnd).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('CodKid lesson content modes (S-15, S-16, S-17)', () => {
+    let wrapper;
+    const mountMode = async (phase, api = makeApi(phase)) => {
+        setEditor(makeEditor());
+        wrapper = mount(
+            <LessonShell
+                api={api}
+                lesson={lesson}
+                pollMs={5}
+                onLessonChange={jest.fn()}
+                onSessionEnd={jest.fn()}
+            ><div id="editor" /></LessonShell>
+        );
+        await settle(wrapper);
+        return api;
+    };
+    const tap = index => wrapper.find(`button[data-index=${index}]`).simulate('click');
+    const result = () => wrapper.find('[data-result]').first()
+        .prop('data-result');
+    const isInert = () => wrapper.find('#editor').getDOMNode()
+        .parentNode.hasAttribute('inert');
+
+    afterEach(() => {
+        wrapper.unmount();
+        setEditor(null);
+    });
+
+    test('waiting: shows the mission of today', async () => {
+        await mountMode({mode: 'waiting'});
+        expect(wrapper.text()).toContain('Today: Test game');
+        expect(wrapper.text()).toContain('Wait for your teacher.');
+    });
+
+    test('quiz: wrong, right, then the order question, then done', async () => {
+        const api = await mountMode({mode: 'quiz', phaseIndex: 0});
+        expect(isInert()).toBe(true);
+        expect(wrapper.text()).toContain('Question 1 of 2');
+        tap(1);
+        await settle(wrapper);
+        expect(result()).toBe('wrong');
+        tap(0);
+        await settle(wrapper);
+        expect(result()).toBe('right');
+        click(wrapper, 'Next');
+
+        expect(wrapper.text()).toContain('Tap them in order.');
+        tap(1);
+        tap(1); // take it back
+        [0, 1, 2].forEach(tap);
+        await settle(wrapper);
+        // Indexes of the lesson bundle, whatever the order on the screen was.
+        expect(api.answerQuiz).toHaveBeenLastCalledWith(1, [0, 1, 2]);
+        expect(result()).toBe('right');
+        click(wrapper, 'Next');
+        expect(wrapper.text()).toContain('All done!');
+    });
+
+    test('quiz: an answer that was not sent can be given again', async () => {
+        const api = makeApi({mode: 'quiz', phaseIndex: 0});
+        api.answerQuiz.mockImplementationOnce(() => Promise.reject(new StudentApiError('offline', 0)));
+        await mountMode(null, api);
+        tap(0);
+        await settle(wrapper);
+        expect(result()).toBe('offline');
+        tap(0);
+        await settle(wrapper);
+        expect(result()).toBe('right');
+    });
+
+    test('quiz: goes on after a reload', async () => {
+        const api = makeApi({mode: 'quiz', phaseIndex: 0});
+        api.getQuizAnswers.mockReturnValue(Promise.resolve({answers: [{questionIndex: 0, correct: true}]}));
+        await mountMode(null, api);
+        expect(wrapper.text()).toContain('Question 2 of 2');
+    });
+
+    test('quiz without questions: look at the teacher', async () => {
+        await mountMode({mode: 'quiz', phaseIndex: 1});
+        expect(wrapper.text()).toContain('Look at your teacher.');
+    });
+
+    test('challenge: cards over the editor, kept through a break', async () => {
+        const api = await mountMode({mode: 'challenge', phaseIndex: 1});
+        expect(isInert()).toBe(false);
+        expect(wrapper.text()).toContain('Pick a challenge.');
+        // The project uses arrow keys, so the child can press them.
+        expect(wrapper.find('button[data-key]')).toHaveLength(2);
+        tap(1);
+        expect(wrapper.text()).toContain('Make it fly.');
+        click(wrapper, 'I did it!');
+        api.phase = {...api.phase, mode: 'lock', phaseIndex: null};
+        await settle(wrapper);
+        api.phase = {...api.phase, mode: 'challenge', phaseIndex: 1};
+        await settle(wrapper);
+        expect(wrapper.find('button[data-index=1]').text()).toContain('✔');
+        expect(wrapper.find('button[data-index=0]').text()).not.toContain('✔');
+    });
+});
+
+describe('CodKid quiz order', () => {
+    test('order items never start in the right order', () => {
+        for (let i = 0; i < 50; i++) {
+            const indexes = shuffledIndexes(3);
+            expect(indexes).not.toEqual([0, 1, 2]);
+            expect(indexes.slice().sort()).toEqual([0, 1, 2]);
+        }
     });
 });
 

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: CodKid Studio — Student API
-  version: 1.1.0
+  version: 1.2.0
   description: |
     The only interface between the student app (AGPL, separate repository) and the platform.
     The student app must not import code from the platform; it uses these HTTP endpoints only.
@@ -53,6 +53,7 @@ components:
                   wrong_pictures,
                   locked,
                   no_lesson,
+                  nothing_saved,
                   validation_failed,
                   rate_limited,
                 ]
@@ -129,6 +130,12 @@ components:
               type: array
               description: Show them in a random order.
               items: { type: string }
+    QuizAnswer:
+      type: object
+      required: [questionIndex, correct]
+      properties:
+        questionIndex: { type: integer }
+        correct: { type: boolean }
     PhaseContent:
       type: object
       required: [name, mode, quiz, challenges, shareQuestion]
@@ -365,6 +372,239 @@ paths:
         '401': { $ref: '#/components/responses/Error' }
         '404':
           description: '`no_lesson`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /student/quiz:
+    get:
+      summary: My quiz answers in this lesson (S-16)
+      description: Use it after a reload. A new start of the lesson gives an empty list.
+      security: [{ studentToken: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [answers]
+                properties:
+                  answers: { type: array, items: { $ref: '#/components/schemas/QuizAnswer' } }
+        '401': { $ref: '#/components/responses/Error' }
+        '404':
+          description: '`no_lesson`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /student/quiz/{questionIndex}:
+    put:
+      summary: Answer a quiz question (S-16)
+      description: A new answer replaces the old one.
+      security: [{ studentToken: [] }]
+      parameters:
+        - name: questionIndex
+          in: path
+          required: true
+          description: Index in `quiz` of the lesson bundle.
+          schema: { type: integer, minimum: 0 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [answer]
+              additionalProperties: false
+              properties:
+                answer:
+                  type: array
+                  description: |
+                    `choice`: one index, e.g. `[1]`.
+                    `order`: every item index in the student's order, e.g. `[1, 0]`.
+                    Always indexes of the lesson bundle, not of the order on the screen.
+                  items: { type: integer, minimum: 0 }
+                  minItems: 1
+                  maxItems: 6
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizAnswer'
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404':
+          description: '`no_lesson`, or `not_found` for an unknown question'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /student/progress:
+    put:
+      summary: Step progress (O-12)
+      description: Send it when the student finishes a step or goes back.
+      security: [{ studentToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [stepIndex]
+              additionalProperties: false
+              properties:
+                stepIndex:
+                  type: integer
+                  minimum: 0
+                  description: Number of finished steps. 0 = on the first step; the number of steps = all done.
+      responses:
+        '204': { description: Saved }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404':
+          description: '`no_lesson`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /student/gallery:
+    get:
+      summary: Class gallery (S-12)
+      description: |
+        Shared works of the student's class for this lesson, newest first.
+        Ask every 10 seconds in `gallery` mode.
+      security: [{ studentToken: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [works, myStamps]
+                properties:
+                  works:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        [id, mine, firstName, displayColor, title, thumbnailUrl, sharedAt, stamps]
+                      properties:
+                        id: { type: string, format: uuid }
+                        mine: { type: boolean }
+                        firstName: { type: string }
+                        displayColor: { $ref: '#/components/schemas/DisplayColor' }
+                        title: { type: [string, 'null'] }
+                        thumbnailUrl:
+                          type: [string, 'null']
+                          format: uri
+                          description: Signed URL, valid for 10 minutes.
+                        sharedAt: { type: string, format: date-time }
+                        stamps:
+                          type: object
+                          description: Number of stamps of each kind.
+                          required: [good, like, best]
+                          properties:
+                            good: { type: integer }
+                            like: { type: integer }
+                            best: { type: integer }
+                  myStamps:
+                    type: object
+                    description: The work that has my stamp, or null when I still have it.
+                    required: [good, like, best]
+                    properties:
+                      good: { type: [string, 'null'], format: uuid }
+                      like: { type: [string, 'null'], format: uuid }
+                      best: { type: [string, 'null'], format: uuid }
+        '401': { $ref: '#/components/responses/Error' }
+        '404':
+          description: '`no_lesson`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /student/gallery/{workId}:
+    get:
+      summary: Open a shared work to play it (S-12)
+      security: [{ studentToken: [] }]
+      parameters:
+        - { name: workId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [projectUrl]
+                properties:
+                  projectUrl:
+                    type: string
+                    format: uri
+                    description: Signed URL of the latest save `.sb3`, valid for 10 minutes.
+        '401': { $ref: '#/components/responses/Error' }
+        '404':
+          description: '`not_found`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /student/gallery/mine:
+    put:
+      summary: Share my work in the class gallery (S-11)
+      description: The gallery shows the latest save. Share again to change the title.
+      security: [{ studentToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                title:
+                  type: [string, 'null']
+                  maxLength: 40
+                  description: From the word picker.
+      responses:
+        '204': { description: Saved }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404':
+          description: '`no_lesson`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: '`nothing_saved` — save the project first'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /student/gallery/stamps/{stamp}:
+    put:
+      summary: Give a stamp (S-12)
+      description: |
+        Each student has one stamp of each kind per lesson. Putting it on another work moves it.
+        `workId: null` takes it back. Not on your own work (400).
+      security: [{ studentToken: [] }]
+      parameters:
+        - name: stamp
+          in: path
+          required: true
+          schema: { type: string, enum: [good, like, best] }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [workId]
+              additionalProperties: false
+              properties:
+                workId: { type: [string, 'null'], format: uuid }
+      responses:
+        '204': { description: Saved }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404':
+          description: '`no_lesson`, or `not_found` for a work of another class'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
