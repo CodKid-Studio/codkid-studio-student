@@ -3,7 +3,7 @@
 import '../codkid/block-visibility/auto-load-from-url';
 import '../codkid/teacher-blocks/auto-load-from-url'; // CodKid: dev-only sample teacher blocks from the URL
 import React from 'react';
-import ReactDOM from 'react-dom';
+// CodKid: ReactDOM is no longer imported here; renderAfterLogin (below) calls ReactDOM.render
 import {compose} from 'redux';
 
 import AppStateHOC from '../lib/app-state-hoc.jsx';
@@ -11,6 +11,7 @@ import GUI from '../containers/gui.jsx';
 import HashParserHOC from '../lib/hash-parser-hoc.jsx';
 import log from '../lib/log.js';
 import {PLATFORM} from '../lib/platform.js';
+import renderAfterLogin from '../codkid/login/render-after-login.jsx'; // CodKid: student login (S-01)
 
 const onClickLogo = () => {
     window.location = 'https://scratch.mit.edu';
@@ -66,7 +67,8 @@ export default appTarget => {
         window.onbeforeunload = () => true;
     }
 
-    ReactDOM.render(
+    // CodKid: like ReactDOM.render, but shows the student login first (S-01)
+    renderAfterLogin(
         // important: this is checking whether `simulateScratchDesktop` is truthy, not just defined!
         simulateScratchDesktop ?
             <WrappedGui

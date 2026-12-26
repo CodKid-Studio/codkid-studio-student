@@ -1,0 +1,196 @@
+/* Student login screen (S-01). Sized for iPad landscape (1180x820). Tap targets are 44px or larger. */
+
+.screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    box-sizing: border-box;
+    background: #e8f6f5;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #1f2933;
+    overflow-y: auto;
+}
+
+.card {
+    width: 100%;
+    max-width: 880px;
+    max-height: 100%;
+    padding: 1.5rem 2rem 2rem;
+    box-sizing: border-box;
+    border-radius: 24px;
+    background: #ffffff;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+    overflow-y: auto;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.title {
+    flex: 1;
+    margin: 0;
+    text-align: center;
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.back-button,
+.back-spacer {
+    min-width: 120px;
+}
+
+.back-button,
+.small-button {
+    min-height: 56px;
+    padding: 0 1.25rem;
+    border: 3px solid #0f766e;
+    border-radius: 28px;
+    background: #ffffff;
+    color: #0f766e;
+    font-size: 1.25rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.small-button {
+    display: block;
+    margin: 1rem auto 0;
+}
+
+.list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.big-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 88px;
+    padding: 0.5rem 1rem;
+    border: 3px solid #0f766e;
+    border-radius: 20px;
+    background: #f0fdfa;
+    color: #1f2933;
+    font-size: 1.75rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.big-button:active,
+.picture-button:active,
+.back-button:active,
+.small-button:active {
+    transform: scale(0.97);
+}
+
+.name-dot {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border: 2px solid #1f2933;
+    border-radius: 50%;
+}
+
+.picture-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.hello {
+    margin: 0 0 0.25rem;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.progress {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    font-size: 2rem;
+    color: #0f766e;
+}
+
+.progress-text {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #1f2933;
+}
+
+.picture-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 88px);
+    gap: 0.75rem;
+}
+
+.picture-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 100px;
+    padding: 0;
+    border: 3px solid #94a3b8;
+    border-radius: 18px;
+    background: #ffffff;
+    color: #1f2933;
+    cursor: pointer;
+}
+
+.picture-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.picture-emoji {
+    font-size: 2.5rem;
+    line-height: 1.1;
+}
+
+.picture-label {
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+.notice {
+    margin: 1rem 0;
+    text-align: center;
+    font-size: 1.5rem;
+}
+
+.notice .big-button {
+    margin: 1rem auto 0;
+    min-width: 240px;
+}
+
+.error {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border: 3px solid #b91c1c;
+    border-radius: 16px;
+    background: #fef2f2;
+    color: #7f1d1d;
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+/* Narrow screens (iPad portrait, small windows): 4 pictures per row. */
+@media (max-width: 860px) {
+    .picture-grid {
+        grid-template-columns: repeat(4, 88px);
+    }
+}
