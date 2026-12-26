@@ -84,7 +84,7 @@ const messages = defineMessages({
 });
 
 const COVERS = {
-    lock: {icon: '☕', lines: [messages.breakTime, messages.putDown]}
+    lock: {icon: 'cup', lines: [messages.breakTime, messages.putDown]}
 };
 
 const SWITCH_IDLE = 'idle';
@@ -259,13 +259,13 @@ class LessonShell extends React.Component {
     // What covers the editor, as NoticeScreen props, or null.
     getCover (state = this.state) {
         const {editorReady, mode, paused, switching} = state;
-        if (paused) return {icon: '👀', lines: [messages.look]};
+        if (paused) return {icon: 'eyes', lines: [messages.look]};
         if (mode === 'waiting') {
             const {title} = this.props.lesson.material;
             return {lines: [{...messages.mission, values: {title}}, messages.wait]};
         }
         if (COVERS[mode]) return COVERS[mode];
-        if (mode === 'quiz' && !this.hasQuiz(state)) return {icon: '👀', lines: [messages.look]};
+        if (mode === 'quiz' && !this.hasQuiz(state)) return {icon: 'eyes', lines: [messages.look]};
         if (!mode || !editorReady) return {lines: [messages.opening]};
         if (switching === SWITCH_BUSY) {
             if (this.getGame(state)) return {lines: [messages.openingGame]};

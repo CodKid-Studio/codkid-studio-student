@@ -73,7 +73,8 @@ describe('CodKid login screen (S-01)', () => {
         tapPicture(wrapper, 'cat');
         tapPicture(wrapper, 'star');
         expect(picksShown(wrapper)).toBe(2);
-        expect(wrapper.text()).toContain('● ● ○');
+        expect(wrapper.find('svg[data-icon="starFull"]')).toHaveLength(2);
+        expect(wrapper.find('svg[data-icon="star"]')).toHaveLength(1);
         expect(wrapper.text()).toContain('2 of 3');
         tapPicture(wrapper, 'apple');
         await settle(wrapper);

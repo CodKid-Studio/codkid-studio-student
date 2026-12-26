@@ -9,9 +9,9 @@
     justify-content: center;
     padding: 1.5rem;
     box-sizing: border-box;
-    background: #0097b2;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    color: #242323;
+    background: var(--codkid-teal);
+    font-family: var(--codkid-font-body);
+    color: var(--codkid-ink);
 }
 
 .card {
@@ -20,7 +20,7 @@
     padding: 2.5rem 2rem;
     box-sizing: border-box;
     border-radius: 12px;
-    background: #ffffff;
+    background: var(--codkid-paper);
     text-align: center;
 }
 
@@ -32,8 +32,8 @@
     height: 96px;
     margin: 0 auto 1rem;
     border-radius: 50%;
-    background: #b3e5ef;
-    font-size: 3rem;
+    background: var(--codkid-teal-light);
+    font-size: 3.5rem;
 }
 
 .cordy {
@@ -42,9 +42,10 @@
 }
 
 .line {
+    font-family: var(--codkid-font-title);
     margin: 0.5rem 0;
-    font-size: 1.75rem;
-    font-weight: bold;
+    font-size: 2rem;
+    font-weight: 600;
 }
 
 .button {
@@ -52,12 +53,13 @@
     min-height: 72px;
     margin-top: 1.5rem;
     padding: 0.5rem 1.5rem;
-    border: 3px solid #242323;
+    border: var(--codkid-line);
     border-radius: 12px;
-    background: #b3e5ef;
-    color: #242323;
+    background: var(--codkid-teal-light);
+    color: var(--codkid-ink);
     font-size: 1.5rem;
     font-weight: bold;
+    font-family: inherit;
     cursor: pointer;
 }
 

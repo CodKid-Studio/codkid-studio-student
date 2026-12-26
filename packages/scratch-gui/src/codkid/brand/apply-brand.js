@@ -16,6 +16,7 @@ import spriteTags from '../../lib/libraries/sprite-tags';
 import sprites from '../../lib/libraries/sprites.json';
 import {cordyCostumeItem, cordySpriteItem} from './cordy-asset';
 import isProduct from './is-product';
+import './theme.css';
 
 const MESSAGES = {
     'gui.alerts.lostPeripheralConnection': 'Lost connection to {extensionName}.',

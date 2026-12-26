@@ -48,6 +48,17 @@ Check text contrast (WCAG AA) for every pair you use.
 - **Check the font licences before bundling them.** Until a licence is confirmed, use free fonts with
   a similar feel that allow web embedding (e.g. Google Fonts under the SIL Open Font License) and
   keep the font choice in one CSS variable so it can be swapped.
+- In use now: **Fredoka** (titles) and **Quicksand** (text), both SIL OFL 1.1, set in
+  `packages/scratch-gui/src/codkid/brand/theme.css`.
+
+## Worksheet style
+
+The student screens look like the CodKid worksheets:
+
+- One big bold title, centred at the top. Headings inside a page start with a black square (`SectionTitle`).
+- Buttons are white tiles with a thin ink border. The main action is light teal.
+- Icons are thick black shapes or small drawings in Cordy's style (`Icon`). No emoji.
+- The wordmark is at the bottom right of a page.
 
 ## Language
 

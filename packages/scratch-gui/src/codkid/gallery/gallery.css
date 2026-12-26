@@ -1,6 +1,5 @@
 .question,
-.note,
-.share-title {
+.note {
     margin: 0 0 1rem;
     text-align: center;
     font-size: 1.35rem;
@@ -10,8 +9,7 @@
 .share {
     margin-bottom: 1.25rem;
     padding: 1rem;
-    border: 3px solid #0097b2;
-    border-radius: 12px;
+    border: var(--codkid-line);
     text-align: center;
 }
 
@@ -28,12 +26,13 @@
 .play,
 .stamp {
     min-height: 48px;
-    border: 3px solid #242323;
+    border: var(--codkid-line);
     border-radius: 12px;
-    background: #ffffff;
-    color: #242323;
+    background: var(--codkid-paper);
+    color: var(--codkid-ink);
     font-size: 1.1rem;
     font-weight: bold;
+    font-family: inherit;
     cursor: pointer;
 }
 
@@ -45,7 +44,7 @@
 .stamp[aria-pressed="true"],
 .share-button,
 .play {
-    background: #b3e5ef;
+    background: var(--codkid-teal-light);
 }
 
 .word[aria-pressed="true"] {
@@ -76,7 +75,7 @@
     flex-direction: column;
     gap: 0.5rem;
     padding: 0.75rem;
-    border: 3px solid #0097b2;
+    border: var(--codkid-line);
     border-radius: 12px;
 }
 
@@ -93,6 +92,7 @@
 }
 
 .work-title {
+    font-family: var(--codkid-font-title);
     font-size: 1.25rem;
     font-weight: bold;
 }
@@ -106,7 +106,7 @@
 .dot {
     width: 16px;
     height: 16px;
-    border: 2px solid #242323;
+    border: var(--codkid-line);
     border-radius: 50%;
 }
 
@@ -123,6 +123,10 @@
     min-height: 72px;
     padding: 0.25rem 0;
     font-size: 0.95rem;
+}
+
+.stamp-icon {
+    font-size: 1.6rem;
 }
 
 .count {

@@ -8,9 +8,9 @@
     align-items: center;
     padding: 1rem 1.5rem 0;
     box-sizing: border-box;
-    background: #0097b2;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    color: #242323;
+    background: var(--codkid-teal);
+    font-family: var(--codkid-font-body);
+    color: var(--codkid-ink);
     overflow-y: auto;
 }
 
@@ -27,7 +27,7 @@
 .wordmark {
     padding: 0.4rem 1rem;
     border-radius: 12px;
-    background: #ffffff;
+    background: var(--codkid-paper);
     font-size: 2rem;
 }
 
@@ -43,7 +43,7 @@
     display: flex;
     align-items: center;
     min-height: 44px;
-    color: #242323;
+    color: var(--codkid-ink);
 }
 
 .card {
@@ -53,7 +53,7 @@
     padding: 1.5rem 2rem 2rem;
     box-sizing: border-box;
     border-radius: 12px;
-    background: #ffffff;
+    background: var(--codkid-paper);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
     overflow-y: auto;
 }
@@ -70,8 +70,9 @@
     flex: 1;
     margin: 0;
     text-align: center;
-    font-size: 2rem;
-    font-weight: bold;
+    font-family: var(--codkid-font-title);
+    font-size: 2.25rem;
+    font-weight: 600;
 }
 
 .back-button,
@@ -83,18 +84,23 @@
 .small-button {
     min-height: 56px;
     padding: 0 1.25rem;
-    border: 3px solid #0097b2;
-    border-radius: 28px;
-    background: #ffffff;
-    color: #242323;
+    border: var(--codkid-line);
+    border-radius: var(--codkid-radius);
+    background: var(--codkid-paper);
+    color: var(--codkid-ink);
     font-size: 1.25rem;
     font-weight: bold;
+    font-family: inherit;
     cursor: pointer;
 }
 
 .small-button {
     display: block;
     margin: 1rem auto 0;
+}
+
+.back-button svg {
+    margin-right: 0.4rem;
 }
 
 .list {
@@ -110,12 +116,13 @@
     gap: 0.75rem;
     min-height: 88px;
     padding: 0.5rem 1rem;
-    border: 3px solid #0097b2;
-    border-radius: 20px;
-    background: #b3e5ef;
-    color: #242323;
+    border: var(--codkid-line);
+    border-radius: var(--codkid-radius);
+    background: var(--codkid-paper);
+    color: var(--codkid-ink);
     font-size: 1.75rem;
     font-weight: bold;
+    font-family: inherit;
     cursor: pointer;
 }
 
@@ -123,6 +130,7 @@
 .picture-button:active,
 .back-button:active,
 .small-button:active {
+    background: var(--codkid-teal-light);
     transform: scale(0.97);
 }
 
@@ -130,7 +138,7 @@
     flex: none;
     width: 28px;
     height: 28px;
-    border: 2px solid #242323;
+    border: var(--codkid-line);
     border-radius: 50%;
 }
 
@@ -141,6 +149,7 @@
 }
 
 .hello {
+    font-family: var(--codkid-font-title);
     margin: 0 0 0.25rem;
     font-size: 1.5rem;
     font-weight: bold;
@@ -149,16 +158,16 @@
 .progress {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.5rem;
     margin-bottom: 0.75rem;
     font-size: 2rem;
-    color: #0097b2;
+    color: var(--codkid-ink);
 }
 
 .progress-text {
     font-size: 1.25rem;
     font-weight: bold;
-    color: #242323;
+    color: var(--codkid-ink);
 }
 
 .picture-grid {
@@ -175,10 +184,11 @@
     width: 88px;
     height: 100px;
     padding: 0;
-    border: 3px solid #0097b2;
-    border-radius: 18px;
-    background: #ffffff;
-    color: #242323;
+    border: var(--codkid-line);
+    border-radius: var(--codkid-radius);
+    background: var(--codkid-paper);
+    color: var(--codkid-ink);
+    font-family: inherit;
     cursor: pointer;
 }
 

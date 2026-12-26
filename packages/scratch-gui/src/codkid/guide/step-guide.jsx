@@ -7,6 +7,7 @@ import React from 'react';
 import {defineMessages, FormattedMessage, IntlProvider} from 'react-intl';
 
 import cordy from '../../../../../codkid-assets/characters/cordy.svg';
+import Icon from '../brand/icon.jsx';
 import styles from './step-guide.css';
 
 const messages = defineMessages({
@@ -80,7 +81,7 @@ class StepGuide extends React.Component {
                         type="button"
                         onClick={this.handleBack}
                     >
-                        <span aria-hidden="true">{'← '}</span>
+                        <Icon name="left" />
                         <FormattedMessage {...messages.back} />
                     </button>
                     {current ? (
@@ -118,7 +119,7 @@ class StepGuide extends React.Component {
                             type="button"
                             onClick={this.handleHint}
                         >
-                            <span aria-hidden="true">{'💡 '}</span>
+                            <Icon name="bulb" />
                             <FormattedMessage {...messages.hint} />
                         </button>
                     ) : null}
@@ -129,7 +130,7 @@ class StepGuide extends React.Component {
                             onClick={this.handleNext}
                         >
                             <FormattedMessage {...messages.next} />
-                            <span aria-hidden="true">{' →'}</span>
+                            <Icon name="right" />
                         </button>
                     ) : null}
                     {hintOpen ? (

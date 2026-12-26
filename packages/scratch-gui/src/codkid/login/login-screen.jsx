@@ -14,6 +14,7 @@ import flow, {
     OPEN_CARD, LOAD_START, CLASSES_LOADED, STUDENTS_LOADED, LOAD_FAILED, PICK_CLASS, PICK_STUDENT,
     TAP_PICTURE, CLEAR_PICTURES, LOGIN_REJECTED, BACK
 } from './login-flow';
+import Icon from '../brand/icon.jsx';
 import Wordmark from '../brand/wordmark.jsx';
 import cordyUrl from '../../../../../codkid-assets/characters/cordy.svg';
 import {NO_SCHOOL} from './api-login-source';
@@ -283,9 +284,12 @@ class LoginScreen extends React.Component {
                     className={styles.progress}
                     data-picks={picks.length}
                 >
-                    <span aria-hidden="true">
-                        {Array.from({length: PICTURES_PER_KEY}, (_, i) => (i < picks.length ? '●' : '○')).join(' ')}
-                    </span>
+                    {Array.from({length: PICTURES_PER_KEY}, (_, i) => (
+                        <Icon
+                            key={i}
+                            name={i < picks.length ? 'starFull' : 'star'}
+                        />
+                    ))}
                     <span className={styles.progressText}>
                         {msg('progress', {count: picks.length, total: PICTURES_PER_KEY})}
                     </span>
@@ -371,7 +375,7 @@ class LoginScreen extends React.Component {
                                 type="button"
                                 onClick={this.handleBack}
                             >
-                                <span aria-hidden="true">{'← '}</span>
+                                <Icon name="left" />
                                 {msg('back')}
                             </button>
                         ) : <span className={styles.backSpacer} />}
@@ -383,7 +387,7 @@ class LoginScreen extends React.Component {
                             className={styles.error}
                             role="alert"
                         >
-                            <span aria-hidden="true">{'✖ '}</span>
+                            <Icon name="cross" />{' '}
                             {errorMessage}
                         </p>
                     ) : null}

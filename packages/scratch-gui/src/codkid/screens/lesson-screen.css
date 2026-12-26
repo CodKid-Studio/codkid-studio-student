@@ -7,22 +7,36 @@
     display: flex;
     padding: 1rem;
     box-sizing: border-box;
-    background: #0097b2;
-    color: #242323;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background: var(--codkid-teal);
+    color: var(--codkid-ink);
+    font-family: var(--codkid-font-body);
 }
 
 .card {
+    display: flex;
     flex: 1;
+    flex-direction: column;
     padding: 1.25rem 1.5rem;
     box-sizing: border-box;
     border-radius: 12px;
-    background: #ffffff;
+    background: var(--codkid-paper);
+    font-weight: bold;
     overflow-y: auto;
 }
 
 .title {
     margin: 0 0 1rem;
     text-align: center;
-    font-size: 1.75rem;
+    font-family: var(--codkid-font-title);
+    font-size: 2.5rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+/* The name of the app at the bottom right, like on the worksheets. */
+.footer {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    text-align: right;
+    font-size: 1.25rem;
 }

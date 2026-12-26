@@ -6,6 +6,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import {IntlProvider} from 'react-intl';
 
+import Wordmark from '../brand/wordmark.jsx';
 import styles from './lesson-screen.css';
 
 const LessonScreen = ({children, title}) => (
@@ -17,6 +18,7 @@ const LessonScreen = ({children, title}) => (
             <main className={styles.card}>
                 <h1 className={styles.title}>{title}</h1>
                 {children}
+                <footer className={styles.footer}><Wordmark /></footer>
             </main>
         </div>
     </IntlProvider>

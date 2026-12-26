@@ -6,6 +6,8 @@ import React from 'react';
 import {defineMessages, FormattedMessage} from 'react-intl';
 
 import {FIRST_WORDS, SECOND_WORDS} from './title-words';
+import Icon from '../brand/icon.jsx';
+import SectionTitle from '../brand/section-title.jsx';
 import styles from './gallery.css';
 
 const describe = 'Share a work in the class gallery (CodKid)';
@@ -65,12 +67,12 @@ class ShareWork extends React.Component {
         const {busy, failed, first, second} = this.state;
         return (
             <section className={styles.share}>
-                <p className={styles.shareTitle}><FormattedMessage {...messages.name} /></p>
+                <SectionTitle><FormattedMessage {...messages.name} /></SectionTitle>
                 {this.renderWords(FIRST_WORDS, first, this.handleFirst)}
                 {this.renderWords(SECOND_WORDS, second, this.handleSecond)}
                 {failed ? (
                     <p role="alert">
-                        <span aria-hidden="true">{'✖ '}</span>
+                        <Icon name="cross" />{' '}
                         <FormattedMessage {...messages.failed} />
                     </p>
                 ) : null}
