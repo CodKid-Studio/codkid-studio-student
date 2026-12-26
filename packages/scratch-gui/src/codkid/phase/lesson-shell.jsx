@@ -117,6 +117,9 @@ class LessonShell extends React.Component {
         this.handlePlayWork = this.handlePlayWork.bind(this);
         this.handleShare = this.handleShare.bind(this);
         this.handleVisibility = this.handleVisibility.bind(this);
+        this.fitGame = this.fitGame.bind(this);
+        this.setBox = this.setBox.bind(this);
+        this.gameScale = 1;
         this.poll = this.poll.bind(this);
         this.handleChallenge = this.handleChallenge.bind(this);
         this.handleKey = this.handleKey.bind(this);
@@ -131,9 +134,15 @@ class LessonShell extends React.Component {
             this.autoSave.start(vm);
         });
         document.addEventListener('visibilitychange', this.handleVisibility);
+        window.addEventListener('resize', this.fitGame);
         this.poll();
     }
     componentDidUpdate (prevProps, prevState) {
+        // The bars around the editor changed. The block area and the stage measure themselves again
+        // only when the window is resized.
+        if (['editorReady', 'friend', 'keys', 'mode', 'switching'].some(name => this.state[name] !== prevState[name])) {
+            window.dispatchEvent(new Event('resize'));
+        }
         // Save before a game opens. ProjectSwitch does one after the other.
         if (this.state.mode !== prevState.mode) this.saveSoon();
         if (this.getGameKey() !== this.getGameKey(prevState)) this.switchProject();
@@ -150,6 +159,7 @@ class LessonShell extends React.Component {
         clearTimeout(this.timer);
         this.autoSave.stop();
         document.removeEventListener('visibilitychange', this.handleVisibility);
+        window.removeEventListener('resize', this.fitGame);
     }
     async poll () {
         try {
@@ -210,6 +220,23 @@ class LessonShell extends React.Component {
             this.updateKeys();
         };
         this.projectSwitch.show(this.getGame()).then(() => finish(SWITCH_IDLE), () => finish(SWITCH_FAILED));
+    }
+    setBox (element) {
+        this.box = element;
+    }
+    // Make the game as big as the space between the bar and the keys allows.
+    fitGame () {
+        const game = this.box && this.box.firstElementChild;
+        if (!this.getGame() || !game || !game.offsetWidth || !game.offsetHeight) return;
+        const scale = Math.min(
+            this.box.clientWidth / game.offsetWidth,
+            this.box.clientHeight / game.offsetHeight
+        );
+        if (Math.abs(scale - this.gameScale) < 0.005) return;
+        this.gameScale = scale;
+        this.box.style.setProperty('--game-scale', scale);
+        // The stage keeps its place on the page for taps: let it measure again.
+        window.dispatchEvent(new Event('resize'));
     }
     // The keys the open project uses. In the editor they change while the child builds.
     updateKeys () {
@@ -320,6 +347,7 @@ class LessonShell extends React.Component {
                 ) : null}
                 <div
                     className={isPlay ? styles.player : styles.editor}
+                    ref={this.setBox}
                     // Keeps focus and taps out of a covered editor. React 16 passes it on as a string.
                     inert={cover || showQuiz || showGallery ? '' : null}
                 >{this.props.children}</div>

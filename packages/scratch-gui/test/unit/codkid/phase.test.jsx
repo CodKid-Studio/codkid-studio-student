@@ -310,6 +310,24 @@ describe('CodKid lesson content modes (S-15, S-16, S-17)', () => {
         expect(wrapper.text()).toContain('Question 2 of 2');
     });
 
+    test('play: the game fills the space, also after a resize', async () => {
+        await mountMode({mode: 'play'});
+        const game = wrapper.find('#editor').getDOMNode();
+        const box = game.parentNode;
+        const setProperty = jest.spyOn(box.style, 'setProperty'); // jsdom has no CSS variables
+        const setSize = (element, names, width, height) => {
+            Object.defineProperty(element, names[0], {configurable: true, value: width});
+            Object.defineProperty(element, names[1], {configurable: true, value: height});
+        };
+        setSize(game, ['offsetWidth', 'offsetHeight'], 500, 400);
+        setSize(box, ['clientWidth', 'clientHeight'], 1000, 600);
+        window.dispatchEvent(new Event('resize'));
+        expect(setProperty).toHaveBeenLastCalledWith('--game-scale', 1.5);
+        setSize(box, ['clientWidth', 'clientHeight'], 1000, 1200);
+        window.dispatchEvent(new Event('resize'));
+        expect(setProperty).toHaveBeenLastCalledWith('--game-scale', 2);
+    });
+
     test('quiz without questions: look at the teacher', async () => {
         await mountMode({mode: 'quiz', phaseIndex: 1});
         expect(wrapper.text()).toContain('Look at your teacher.');
