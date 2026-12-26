@@ -2,10 +2,10 @@
  * Which keyboard keys a project uses, so the key pad can offer them on an iPad without a keyboard.
  */
 const SPECIAL_KEYS = {
-    'left arrow': {key: 'ArrowLeft', label: '←'},
-    'up arrow': {key: 'ArrowUp', label: '↑'},
-    'down arrow': {key: 'ArrowDown', label: '↓'},
-    'right arrow': {key: 'ArrowRight', label: '→'},
+    'left arrow': {key: 'ArrowLeft', icon: 'left', label: '←'},
+    'up arrow': {key: 'ArrowUp', icon: 'up', label: '↑'},
+    'down arrow': {key: 'ArrowDown', icon: 'down', label: '↓'},
+    'right arrow': {key: 'ArrowRight', icon: 'right', label: '→'},
     'space': {key: ' ', label: 'Space'},
     'enter': {key: 'Enter', label: 'Enter'}
 };
@@ -16,7 +16,7 @@ const rank = name => (ORDER.includes(name) ? ORDER.indexOf(name) : ORDER.length)
 
 /**
  * @param {object} vm - the VM with the project
- * @returns {Array<{name: string, key: string, label: string}>} keys; `key` is a KeyboardEvent.key
+ * @returns {Array<{name: string, key: string, label: string, icon: ?string}>} keys; `key` is a KeyboardEvent.key
  */
 const getProjectKeys = vm => {
     const names = new Set();

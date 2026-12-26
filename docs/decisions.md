@@ -19,6 +19,8 @@ Each one is the simplest option that fits the demo flow. The user can change any
 | ST-12 | How do seat students log in? | Like any student: the API's first name is "Seat 1" to "Seat 10". The app sorts by number. | No special case, so personal accounts work the same way later. |
 | ST-13 | What is put on Cloudflare Pages? | Only the student app page, built by `codkid/build-pages.sh`. | The full upstream build has files that are too big, and pages with upstream names. |
 | ST-14 | Which images does the picture login use? | 16 own drawings in Cordy's style, `codkid-assets/login-pictures/<id>.svg`. The ids do not change. | Emoji look different on every device. Old login cards keep working. |
+| ST-15 | Which fonts do we use? | Fredoka for titles, Quicksand for text (both SIL OFL 1.1), in `codkid-assets/fonts/`. | Close to the worksheets, free to embed. Set once in `src/codkid/brand/theme.css`. |
+| ST-16 | What stays as upstream in the restyle? | Block colours, block text and the editor's own panels; they get only the teal frame. | Colours are part of reading code. Small upstream changes. |
 
 ## Known gaps
 

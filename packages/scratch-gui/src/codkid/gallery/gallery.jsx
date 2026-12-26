@@ -7,6 +7,8 @@ import React from 'react';
 import {defineMessages, FormattedMessage} from 'react-intl';
 
 import cordyUrl from '../../../../../codkid-assets/characters/cordy.svg';
+import Icon from '../brand/icon.jsx';
+import SectionTitle from '../brand/section-title.jsx';
 import LessonScreen from '../screens/lesson-screen.jsx';
 import ShareWork from './share-work.jsx';
 import styles from './gallery.css';
@@ -17,6 +19,7 @@ const describe = 'Class gallery (CodKid)';
 const messages = defineMessages({
     title: {id: 'codkid.gallery.title', defaultMessage: 'Class gallery', description: describe},
     loading: {id: 'codkid.gallery.loading', defaultMessage: 'Loading…', description: describe},
+    games: {id: 'codkid.gallery.games', defaultMessage: 'Play the games', description: describe},
     empty: {id: 'codkid.gallery.empty', defaultMessage: 'No games yet. Share yours!', description: describe},
     offline: {id: 'codkid.gallery.offline', defaultMessage: 'Can\'t connect. Wait a little.', description: describe},
     play: {id: 'codkid.gallery.play', defaultMessage: 'Play', description: describe},
@@ -26,11 +29,7 @@ const messages = defineMessages({
     best: {id: 'codkid.gallery.best', defaultMessage: 'BEST', description: describe}
 });
 
-const STAMPS = [
-    {kind: 'good', icon: '👍'},
-    {kind: 'like', icon: '💙'},
-    {kind: 'best', icon: '🏆'}
-];
+const STAMPS = ['good', 'like', 'best']; // also the names of their icons
 
 const pathOf = url => (url || '').split('?')[0];
 
@@ -131,11 +130,11 @@ class Gallery extends React.Component {
                     type="button"
                     onClick={this.handlePlay}
                 >
-                    <span aria-hidden="true">{'▶ '}</span>
+                    <Icon name="play" />{' '}
                     <FormattedMessage {...messages.play} />
                 </button>
                 <div className={styles.stamps}>
-                    {STAMPS.map(({kind, icon}) => (
+                    {STAMPS.map(kind => (
                         <button
                             aria-pressed={myStamps[kind] === work.id}
                             className={styles.stamp}
@@ -146,7 +145,10 @@ class Gallery extends React.Component {
                             type="button"
                             onClick={this.handleStamp}
                         >
-                            <span aria-hidden="true">{myStamps[kind] === work.id ? '✔' : icon}</span>
+                            <span className={styles.stampIcon}>
+                                <Icon name={kind} />
+                                {myStamps[kind] === work.id ? <Icon name="check" /> : null}
+                            </span>
                             <FormattedMessage {...messages[kind]} />
                             <span className={styles.count}>{work.stamps[kind]}</span>
                         </button>
@@ -173,6 +175,9 @@ class Gallery extends React.Component {
                 {works && !works.some(work => work.mine) ? <ShareWork onShare={this.handleShare} /> : null}
                 {works && !works.length ? (
                     <p className={styles.note}><FormattedMessage {...messages.empty} /></p>
+                ) : null}
+                {works && works.length ? (
+                    <SectionTitle><FormattedMessage {...messages.games} /></SectionTitle>
                 ) : null}
                 <ul className={styles.works}>{(works || []).map(work => this.renderWork(work))}</ul>
             </LessonScreen>

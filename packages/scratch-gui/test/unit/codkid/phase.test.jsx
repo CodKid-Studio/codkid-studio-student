@@ -270,7 +270,7 @@ describe('CodKid lesson content modes (S-15, S-16, S-17)', () => {
     test('quiz: wrong, right, then the order question, then done', async () => {
         const api = await mountMode({mode: 'quiz', phaseIndex: 0});
         expect(isInert()).toBe(true);
-        expect(wrapper.text()).toContain('Question 1 of 2');
+        expect(wrapper.text()).toContain('No.1 of 2');
         tap(1);
         await settle(wrapper);
         expect(result()).toBe('wrong');
@@ -307,7 +307,7 @@ describe('CodKid lesson content modes (S-15, S-16, S-17)', () => {
         const api = makeApi({mode: 'quiz', phaseIndex: 0});
         api.getQuizAnswers.mockReturnValue(Promise.resolve({answers: [{questionIndex: 0, correct: true}]}));
         await mountMode(null, api);
-        expect(wrapper.text()).toContain('Question 2 of 2');
+        expect(wrapper.text()).toContain('No.2 of 2');
     });
 
     test('play: the game fills the space, also after a resize', async () => {
@@ -405,8 +405,8 @@ describe('CodKid lesson content modes (S-15, S-16, S-17)', () => {
         await settle(wrapper);
         api.phase = {...api.phase, mode: 'challenge', phaseIndex: 1};
         await settle(wrapper);
-        expect(wrapper.find('button[data-index=1]').text()).toContain('✔');
-        expect(wrapper.find('button[data-index=0]').text()).not.toContain('✔');
+        expect(wrapper.find('button[data-index=1] svg[data-icon="check"]')).toHaveLength(1);
+        expect(wrapper.find('button[data-index=0] svg[data-icon="check"]')).toHaveLength(0);
     });
 });
 

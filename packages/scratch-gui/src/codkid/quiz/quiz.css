@@ -1,8 +1,9 @@
 .question {
-    margin: 1.5rem 0;
+    margin: 0 0 1.25rem;
     text-align: center;
+    font-family: var(--codkid-font-title);
     font-size: 2rem;
-    font-weight: bold;
+    font-weight: 600;
 }
 
 .help {
@@ -14,6 +15,7 @@
 .answers {
     display: grid;
     gap: 1rem;
+    width: 100%;
     max-width: 640px;
     margin: 0 auto;
 }
@@ -24,19 +26,20 @@
     gap: 1rem;
     min-height: 84px;
     padding: 0.5rem 1.25rem;
-    border: 3px solid #0097b2;
+    border: var(--codkid-line);
     border-radius: 12px;
-    background: #ffffff;
-    color: #242323;
+    background: var(--codkid-paper);
+    color: var(--codkid-ink);
     text-align: left;
     font-size: 1.6rem;
     font-weight: bold;
+    font-family: inherit;
     cursor: pointer;
 }
 
 .answer[aria-pressed="true"] {
-    border-color: #242323;
-    background: #b3e5ef;
+    border-color: var(--codkid-ink);
+    background: var(--codkid-teal-light);
 }
 
 .mark {
@@ -46,9 +49,9 @@
     justify-content: center;
     width: 44px;
     height: 44px;
-    border: 3px solid #242323;
+    border: var(--codkid-line);
     border-radius: 50%;
-    background: #ffffff;
+    background: var(--codkid-paper);
 }
 
 .result {
@@ -67,11 +70,12 @@
 .next {
     min-width: 200px;
     min-height: 64px;
-    border: 3px solid #242323;
+    border: var(--codkid-line);
     border-radius: 12px;
-    background: #b3e5ef;
-    color: #242323;
+    background: var(--codkid-teal-light);
+    color: var(--codkid-ink);
     font-size: 1.5rem;
     font-weight: bold;
+    font-family: inherit;
     cursor: pointer;
 }

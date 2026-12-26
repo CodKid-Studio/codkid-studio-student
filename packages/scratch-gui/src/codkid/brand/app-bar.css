@@ -8,11 +8,11 @@
     height: $menu-bar-height;
     padding: 0 0.75rem;
     box-sizing: border-box;
-    background: #0097b2;
-    color: #242323;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background: var(--codkid-teal);
+    color: var(--codkid-ink);
+    font-family: var(--codkid-font-title);
     font-size: 1.1rem;
-    font-weight: bold;
+    font-weight: 600;
 }
 
 .brand,
@@ -24,7 +24,7 @@
     height: 34px;
     padding: 0 0.75rem;
     border-radius: 8px;
-    background: #ffffff;
+    background: var(--codkid-paper);
     white-space: nowrap;
 }
 
@@ -35,6 +35,6 @@
 .dot {
     width: 16px;
     height: 16px;
-    border: 2px solid #242323;
+    border: var(--codkid-line);
     border-radius: 50%;
 }

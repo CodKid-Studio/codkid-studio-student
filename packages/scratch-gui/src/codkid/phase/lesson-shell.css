@@ -10,6 +10,8 @@
     position: relative;
     flex: 1;
     min-height: 0;
+    border: solid var(--codkid-teal); /* with the app bar on top: a teal frame around the editor */
+    border-width: 0 6px 6px;
 }
 
 .player {
@@ -19,7 +21,7 @@
     justify-content: center;
     min-height: 0;
     overflow: hidden;
-    background: #b3e5ef;
+    background: var(--codkid-teal-light);
 }
 
 /* The game has a fixed size. lesson-shell.jsx sets the scale that makes it fill the space. */

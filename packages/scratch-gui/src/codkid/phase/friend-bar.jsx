@@ -5,6 +5,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import {FormattedMessage, IntlProvider} from 'react-intl';
 
+import Icon from '../brand/icon.jsx';
 import styles from '../guide/step-guide.css';
 
 const FriendBar = ({onBack, work}) => (
@@ -18,7 +19,7 @@ const FriendBar = ({onBack, work}) => (
                 type="button"
                 onClick={onBack}
             >
-                <span aria-hidden="true">{'← '}</span>
+                <Icon name="left" />
                 <FormattedMessage
                     defaultMessage="Gallery"
                     description="Back to the class gallery (CodKid)"

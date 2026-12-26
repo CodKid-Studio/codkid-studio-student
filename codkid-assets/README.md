@@ -11,6 +11,9 @@ licence to copy, modify or redistribute them is granted. They are published here
 CodKid Studio app can display them. Forks of this repository must remove or replace them.
 "CodKid" and "Cordy" are names of CodKid.
 
+Exception: `fonts/` is not CodKid's work. Fredoka and Quicksand are free fonts under the SIL Open Font
+License 1.1; the licence texts are next to the files. They may be used and shared under that licence.
+
 Rules for contributors:
 
 - Do not edit these files to change the character. Scaling and placing in the UI are fine.

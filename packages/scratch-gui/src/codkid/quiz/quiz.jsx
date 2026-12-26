@@ -6,12 +6,15 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import {defineMessages, FormattedMessage} from 'react-intl';
 
+import Icon from '../brand/icon.jsx';
+import SectionTitle from '../brand/section-title.jsx';
 import LessonScreen from '../screens/lesson-screen.jsx';
 import styles from './quiz.css';
 
 const describe = 'Lesson quiz (CodKid)';
 const messages = defineMessages({
-    title: {id: 'codkid.quiz.title', defaultMessage: 'Question {number} of {total}', description: describe},
+    title: {id: 'codkid.quiz.title', defaultMessage: 'Quiz', description: describe},
+    number: {id: 'codkid.quiz.number', defaultMessage: 'No.{number} of {total}', description: describe},
     order: {id: 'codkid.quiz.order', defaultMessage: 'Tap them in order.', description: describe},
     right: {id: 'codkid.quiz.right', defaultMessage: 'Yes! That is right.', description: describe},
     wrong: {id: 'codkid.quiz.wrong', defaultMessage: 'Not yet. Try again.', description: describe},
@@ -114,7 +117,8 @@ class Quiz extends React.Component {
                             aria-hidden="true"
                             className={styles.mark}
                         >
-                            {picks.includes(index) ? (isOrder && picks.indexOf(index) + 1) || '✔' : ''}
+                            {picks.includes(index) ?
+                                (isOrder && picks.indexOf(index) + 1) || <Icon name="check" /> : null}
                         </span>
                         {texts[index]}
                     </button>
@@ -134,12 +138,13 @@ class Quiz extends React.Component {
             );
         }
         return (
-            <LessonScreen
-                title={<FormattedMessage
-                    {...messages.title}
-                    values={{number: current + 1, total: questions.length}}
-                />}
-            >
+            <LessonScreen title={<FormattedMessage {...messages.title} />}>
+                <SectionTitle>
+                    <FormattedMessage
+                        {...messages.number}
+                        values={{number: current + 1, total: questions.length}}
+                    />
+                </SectionTitle>
                 <p className={styles.question}>{question.question}</p>
                 {question.type === 'order' ? (
                     <p className={styles.help}><FormattedMessage {...messages.order} /></p>
@@ -152,7 +157,7 @@ class Quiz extends React.Component {
                 >
                     {result ? (
                         <p>
-                            <span aria-hidden="true">{result === RESULT_RIGHT ? '✔ ' : '✖ '}</span>
+                            <Icon name={result === RESULT_RIGHT ? 'check' : 'cross'} />{' '}
                             <FormattedMessage {...messages[result]} />
                         </p>
                     ) : null}

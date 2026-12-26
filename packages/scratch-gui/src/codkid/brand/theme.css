@@ -1,0 +1,30 @@
+/* CodKid colours, fonts and shapes for every student screen (docs/brand/brand-guide.md).
+   To change a font, change it here only. */
+
+@font-face {
+    font-family: "Fredoka";
+    font-weight: 600;
+    font-display: swap;
+    src: url("../../../../../codkid-assets/fonts/fredoka-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Quicksand";
+    font-weight: 700;
+    font-display: swap;
+    src: url("../../../../../codkid-assets/fonts/quicksand-latin-700-normal.woff2") format("woff2");
+}
+
+:root {
+    --codkid-teal: #0097b2;
+    --codkid-teal-dark: #3695aa;
+    --codkid-teal-light: #b3e5ef;
+    --codkid-ink: #242323;
+    --codkid-paper: #ffffff;
+
+    --codkid-font-title: "Fredoka", ui-rounded, "Arial Rounded MT Bold", "Helvetica Neue", Arial, sans-serif;
+    --codkid-font-body: "Quicksand", ui-rounded, "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+    --codkid-line: 2px solid var(--codkid-ink);
+    --codkid-radius: 12px;
+}

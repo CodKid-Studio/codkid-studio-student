@@ -6,6 +6,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import {defineMessages, FormattedMessage, IntlProvider} from 'react-intl';
 
+import Icon from '../brand/icon.jsx';
 import styles from './challenge-bar.css';
 
 const describe = 'Challenge cards (CodKid)';
@@ -17,7 +18,14 @@ const messages = defineMessages({
     done: {id: 'codkid.challenge.done', defaultMessage: 'I did it!', description: describe}
 });
 
-const STARS = {easy: '★', medium: '★★', hard: '★★★'};
+const STARS = {easy: 1, medium: 2, hard: 3};
+
+const renderStars = level => Array.from({length: STARS[level]}, (_, i) => (
+    <Icon
+        key={i}
+        name="starFull"
+    />
+));
 
 class ChallengeBar extends React.Component {
     constructor (props) {
@@ -53,7 +61,7 @@ class ChallengeBar extends React.Component {
                             type="button"
                             onClick={this.handlePick}
                         >
-                            <span aria-hidden="true">{done.includes(index) ? '✔' : STARS[level]}</span>
+                            <span>{done.includes(index) ? <Icon name="check" /> : renderStars(level)}</span>
                             <FormattedMessage {...messages[level]} />
                         </button>
                     ))}
@@ -68,7 +76,7 @@ class ChallengeBar extends React.Component {
                             type="button"
                             onClick={this.handleDone}
                         >
-                            <span aria-hidden="true">{done.includes(picked) ? '✔ ' : ''}</span>
+                            {done.includes(picked) ? <Icon name="check" /> : null}{' '}
                             <FormattedMessage {...messages.done} />
                         </button>
                     ) : null}

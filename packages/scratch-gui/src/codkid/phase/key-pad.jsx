@@ -4,6 +4,7 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 
+import Icon from '../brand/icon.jsx';
 import styles from './key-pad.css';
 
 const REPEAT_DELAY_MS = 300;
@@ -44,7 +45,7 @@ class KeyPad extends React.Component {
     render () {
         return (
             <div className={this.props.compact ? styles.compact : styles.pad}>
-                {this.props.keys.map(({key, label, name}) => (
+                {this.props.keys.map(({icon, key, label, name}) => (
                     <button
                         aria-label={name}
                         className={styles.key}
@@ -55,7 +56,7 @@ class KeyPad extends React.Component {
                         onPointerDown={this.handleDown}
                         onPointerLeave={this.handleUp}
                         onPointerUp={this.handleUp}
-                    >{label}</button>
+                    >{icon ? <Icon name={icon} /> : label}</button>
                 ))}
             </div>
         );
@@ -65,6 +66,7 @@ class KeyPad extends React.Component {
 KeyPad.propTypes = {
     compact: PropTypes.bool, // a lower row, below the editor
     keys: PropTypes.arrayOf(PropTypes.shape({
+        icon: PropTypes.string, // a name of brand/icon.jsx, instead of the label
         key: PropTypes.string.isRequired,
         label: PropTypes.string.isRequired,
         name: PropTypes.string.isRequired

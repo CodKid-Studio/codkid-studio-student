@@ -14,7 +14,7 @@
     justify-content: center;
     gap: 0.75rem;
     padding: 0.25rem;
-    border-top: 4px solid #0097b2;
+    border-top: 4px solid var(--codkid-teal);
     background: #e0f4f8;
 }
 
@@ -22,12 +22,13 @@
     min-width: 96px;
     height: 80px;
     padding: 0 1rem;
-    border: 3px solid #242323;
+    border: var(--codkid-line);
     border-radius: 12px;
-    background: #ffffff;
-    color: #242323;
+    background: var(--codkid-paper);
+    color: var(--codkid-ink);
     font-size: 2rem;
     font-weight: bold;
+    font-family: inherit;
     cursor: pointer;
     touch-action: none; /* holding a key must not scroll or zoom */
     user-select: none;
@@ -36,7 +37,7 @@
 }
 
 .key:active {
-    background: #b3e5ef;
+    background: var(--codkid-teal-light);
 }
 
 .compact .key {
