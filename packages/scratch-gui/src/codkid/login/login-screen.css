@@ -187,9 +187,10 @@
     cursor: default;
 }
 
-.picture-emoji {
-    font-size: 2.5rem;
-    line-height: 1.1;
+.picture-image {
+    width: 60px;
+    height: 60px;
+    pointer-events: none; /* no image menu when a child holds the picture */
 }
 
 .picture-label {

@@ -116,7 +116,7 @@ describe('CodKid login pictures', () => {
         ]);
         LOGIN_PICTURES.forEach(p => {
             expect(p.label).toMatch(/^[A-Z][a-z]+$/);
-            expect(p.emoji).toBeTruthy();
+            expect(p.image).toBeTruthy();
         });
     });
 });

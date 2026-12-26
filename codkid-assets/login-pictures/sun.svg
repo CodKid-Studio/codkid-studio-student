@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 104 104" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M50 4V17" fill="none" stroke="#242323" stroke-width="6" transform="rotate(0 50 50)"/>
+  <path d="M50 4V17" fill="none" stroke="#242323" stroke-width="6" transform="rotate(45 50 50)"/>
+  <path d="M50 4V17" fill="none" stroke="#242323" stroke-width="6" transform="rotate(90 50 50)"/>
+  <path d="M50 4V17" fill="none" stroke="#242323" stroke-width="6" transform="rotate(135 50 50)"/>
+  <path d="M50 4V17" fill="none" stroke="#242323" stroke-width="6" transform="rotate(180 50 50)"/>
+  <path d="M50 4V17" fill="none" stroke="#242323" stroke-width="6" transform="rotate(225 50 50)"/>
+  <path d="M50 4V17" fill="none" stroke="#242323" stroke-width="6" transform="rotate(270 50 50)"/>
+  <path d="M50 4V17" fill="none" stroke="#242323" stroke-width="6" transform="rotate(315 50 50)"/>
+  <ellipse cx="50" cy="50" rx="27" ry="27" fill="#ffb03a" stroke="#242323" stroke-width="5"/>
+  <ellipse cx="41" cy="46" rx="3.2" ry="5" fill="#242323"/>
+  <ellipse cx="59" cy="46" rx="3.2" ry="5" fill="#242323"/>
+  <path d="M43 57q6 6 13 -1" fill="none" stroke="#242323" stroke-width="4"/>
+</svg>
