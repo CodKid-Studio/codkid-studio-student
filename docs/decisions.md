@@ -1,0 +1,24 @@
+# Decisions of the student app (sprint until 30 Dec 2026)
+
+Choices made while building, when the spec and the API contract did not answer.
+Each one is the simplest option that fits the demo flow. The user can change any of them.
+
+| # | Question | Decision | Why |
+|---|---|---|---|
+| ST-01 | Where is the API? | `CODKID_API_URL` at build time, or port 3000 of the page's host. The page URL can not change it. | Works locally and in the preview without setup. A crafted link can not collect pictures. |
+| ST-02 | Which school, without a link? | The school code of the last `?tenant=` link is remembered on the device. Without one: "Scan your login card." | The app can be opened from the home screen. Class and student are never stored. |
+| ST-03 | Which language, until the API sends it? | Always English, whatever the iPad is set to. | The steps name the blocks, so both must be in one language. |
+| ST-04 | What happens to the work in `play` mode or in a friend's game? | It is kept in memory and put back afterwards. | One VM per editor. The work never changes. |
+| ST-05 | How are arrow-key games played on an iPad? | Buttons on the screen for the keys that the project uses. | Classroom iPads have no keyboard. |
+| ST-06 | How often is the work saved? | 3 seconds after a change, at most every 20 seconds, and on every phase change. | The API allows 120 saves a minute for one address: 30 iPads x 4. |
+| ST-07 | Can a save reach the wrong material? | The app checks the running material before every save. | The save endpoint takes no material id. |
+| ST-08 | Which words can a title have? | Two lists of 8 words in the app. | The word lists of M-09 are not in the API yet. |
+| ST-09 | Which sprites, backdrops and sounds can be added? | Cordy, a white backdrop and one sound. | The library API (S-14, M-10) does not exist yet. |
+| ST-10 | Can a quiz answer be changed? | Wrong answers can be tried again. A right answer ends the question. | The API replaces the old answer. |
+| ST-11 | Is the upstream menu bar shown? | Only to WebDriver, for the upstream integration tests. Students get the CodKid bar. | It has the upstream logo and menus that students do not need. |
+
+## Known gaps
+
+- Upstream's default project art (the cat) and libraries' names are still inside the built files,
+  because the upstream integration tests use them. Students never see them.
+- Work that can not be saved (offline) stays in the open page only. A reload loses it.

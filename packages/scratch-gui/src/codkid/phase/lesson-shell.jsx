@@ -6,21 +6,26 @@
  *   guide      the editor with the step guide
  *   challenge  the editor with the challenge cards
  *   quiz       the quiz, over the editor
- *   play       the finished game, without the editor (sample-switch.js)
+ *   play       the finished game, without the editor (project-switch.js)
+ *   gallery    the class gallery, or a friend's game (project-switch.js)
  *   others     the editor is covered by a message
  */
 import PropTypes from 'prop-types';
 import React from 'react';
 import {defineMessages} from 'react-intl';
 
+import {StudentApiError} from '../api/student-api';
 import ChallengeBar from '../challenge/challenge-bar.jsx';
 import {getEditor, whenEditorReady} from '../editor/editor-bridge.jsx';
+import Gallery from '../gallery/gallery.jsx';
 import StepGuide from '../guide/step-guide.jsx';
 import Quiz from '../quiz/quiz.jsx';
+import AutoSave from '../save/auto-save';
 import NoticeScreen from '../screens/notice-screen.jsx';
+import FriendBar from './friend-bar.jsx';
 import KeyPad from './key-pad.jsx';
 import getProjectKeys from './project-keys';
-import SampleSwitch from './sample-switch';
+import ProjectSwitch from './project-switch';
 import styles from './lesson-shell.css';
 
 const POLL_MS = 2000;
@@ -79,9 +84,7 @@ const messages = defineMessages({
 });
 
 const COVERS = {
-    lock: {icon: '☕', lines: [messages.breakTime, messages.putDown]},
-    // Its own screen comes with S-12.
-    gallery: {icon: '👀', lines: [messages.look]}
+    lock: {icon: '☕', lines: [messages.breakTime, messages.putDown]}
 };
 
 const SWITCH_IDLE = 'idle';
@@ -94,6 +97,7 @@ class LessonShell extends React.Component {
         this.state = {
             challenge: {done: [], picked: null},
             editorReady: false,
+            friend: null, // the work of the gallery that is open
             keys: [],
             mode: null, // from the API; null until the first answer
             paused: false,
@@ -103,7 +107,16 @@ class LessonShell extends React.Component {
         };
         this.mounted = false;
         this.timer = null;
-        this.sampleSwitch = new SampleSwitch(props.api, whenEditorReady);
+        this.projectSwitch = new ProjectSwitch(props.api, whenEditorReady);
+        this.autoSave = new AutoSave({
+            api: props.api,
+            materialId: props.lesson.material.id,
+            projectSwitch: this.projectSwitch
+        });
+        this.handleBackToGallery = this.handleBackToGallery.bind(this);
+        this.handlePlayWork = this.handlePlayWork.bind(this);
+        this.handleShare = this.handleShare.bind(this);
+        this.handleVisibility = this.handleVisibility.bind(this);
         this.poll = this.poll.bind(this);
         this.handleChallenge = this.handleChallenge.bind(this);
         this.handleKey = this.handleKey.bind(this);
@@ -112,15 +125,20 @@ class LessonShell extends React.Component {
     }
     componentDidMount () {
         this.mounted = true;
-        whenEditorReady().then(() => {
-            if (this.mounted) this.setState({editorReady: true});
+        whenEditorReady().then(({vm}) => {
+            if (!this.mounted) return;
+            this.setState({editorReady: true});
+            this.autoSave.start(vm);
         });
+        document.addEventListener('visibilitychange', this.handleVisibility);
         this.poll();
     }
     componentDidUpdate (prevProps, prevState) {
-        const isPlay = this.state.mode === 'play';
-        if (isPlay !== (prevState.mode === 'play')) this.switchTo(isPlay);
-        const isHidden = state => !!this.getCover(state) || this.hasQuiz(state);
+        // Save before a game opens. ProjectSwitch does one after the other.
+        if (this.state.mode !== prevState.mode) this.saveSoon();
+        if (this.getGameKey() !== this.getGameKey(prevState)) this.switchProject();
+        const isHidden = state => !!this.getCover(state) || this.hasQuiz(state) ||
+            (state.mode === 'gallery' && !state.friend);
         if (isHidden(this.state) && !isHidden(prevState)) this.stopWork();
         if (['keys', 'mode', 'switching'].some(name => this.state[name] !== prevState[name])) {
             // The space for the editor changed: blocks and stage measure themselves on resize.
@@ -130,13 +148,20 @@ class LessonShell extends React.Component {
     componentWillUnmount () {
         this.mounted = false;
         clearTimeout(this.timer);
+        this.autoSave.stop();
+        document.removeEventListener('visibilitychange', this.handleVisibility);
     }
     async poll () {
         try {
             const phase = await this.props.api.getPhase();
             if (!this.mounted) return;
             if (phase.materialId === this.props.lesson.material.id) {
-                this.setState({mode: phase.mode, paused: phase.paused, phaseIndex: phase.phaseIndex});
+                this.setState(({friend}) => ({
+                    friend: phase.mode === 'gallery' ? friend : null,
+                    mode: phase.mode,
+                    paused: phase.paused,
+                    phaseIndex: phase.phaseIndex
+                }));
                 this.updateKeys();
             } else {
                 this.props.onLessonChange();
@@ -148,26 +173,43 @@ class LessonShell extends React.Component {
                 this.props.onSessionEnd();
                 return;
             }
-            if (error.code === 'no_lesson') this.setState({mode: 'waiting', paused: false});
+            if (error.code === 'no_lesson') this.setState({friend: null, mode: 'waiting', paused: false});
             // An API without phases: just build.
             if (error.code === 'not_found') this.setState({mode: 'guide', paused: false});
             // Offline: stay on the current screen and keep asking.
         }
         this.timer = setTimeout(this.poll, this.props.pollMs);
     }
-    switchTo (play) {
+    // The game on the screen instead of the editor, as ProjectSwitch wants it, or null.
+    getGame ({friend, mode} = this.state) {
+        const {api} = this.props;
+        if (mode === 'play') {
+            return {
+                key: 'sample',
+                // The URLs of the first bundle may be too old by now, so ask again.
+                getUrl: async () => {
+                    const {sampleUrl} = await api.getLesson();
+                    if (!sampleUrl) throw new StudentApiError('no_sample', 0);
+                    return sampleUrl;
+                }
+            };
+        }
+        if (mode === 'gallery' && friend) return {key: friend.id, getUrl: () => api.getWorkUrl(friend.id)};
+        return null;
+    }
+    getGameKey (state) {
+        const game = this.getGame(state);
+        return game && game.key;
+    }
+    switchProject () {
+        const key = this.getGameKey();
         this.setState({switching: SWITCH_BUSY});
-        this.sampleSwitch.show(play).then(
-            () => {
-                if (!this.mounted || (this.state.mode === 'play') !== play) return;
-                this.setState({switching: SWITCH_IDLE});
-                this.updateKeys();
-            },
-            () => {
-                if (!this.mounted || (this.state.mode === 'play') !== play) return;
-                this.setState({switching: SWITCH_FAILED});
-            }
-        );
+        const finish = switching => {
+            if (!this.mounted || this.getGameKey() !== key) return;
+            this.setState({switching});
+            this.updateKeys();
+        };
+        this.projectSwitch.show(this.getGame()).then(() => finish(SWITCH_IDLE), () => finish(SWITCH_FAILED));
     }
     // The keys the open project uses. In the editor they change while the child builds.
     updateKeys () {
@@ -199,7 +241,9 @@ class LessonShell extends React.Component {
         if (mode === 'quiz' && !this.hasQuiz(state)) return {icon: '👀', lines: [messages.look]};
         if (!mode || !editorReady) return {lines: [messages.opening]};
         if (switching === SWITCH_BUSY) {
-            return {lines: [mode === 'play' ? messages.openingGame : messages.openingWork]};
+            if (this.getGame(state)) return {lines: [messages.openingGame]};
+            // Back in the gallery the work opens unseen, below it.
+            return mode === 'gallery' ? null : {lines: [messages.openingWork]};
         }
         if (switching === SWITCH_FAILED) {
             return {button: messages.retry, lines: [messages.failed], onButton: this.handleRetry};
@@ -218,7 +262,23 @@ class LessonShell extends React.Component {
         if (editor) editor.vm.postIOData('keyboard', data);
     }
     handleRetry () {
-        this.switchTo(this.state.mode === 'play');
+        this.switchProject();
+    }
+    handlePlayWork (work) {
+        this.setState({friend: work});
+    }
+    handleBackToGallery () {
+        this.setState({friend: null});
+    }
+    handleShare (title) {
+        // The gallery shows the last save, so save first, even without changes.
+        return this.autoSave.save(true).then(() => this.props.api.shareWork(title));
+    }
+    handleVisibility () {
+        if (document.visibilityState === 'hidden') this.saveSoon();
+    }
+    saveSoon () {
+        this.autoSave.save().catch(() => {}); // it tries again by itself
     }
     handleStep (step) {
         this.setState({step});
@@ -226,12 +286,13 @@ class LessonShell extends React.Component {
         this.props.api.sendProgress(step).catch(() => {});
     }
     render () {
-        const {challenge, keys, mode, step} = this.state;
-        const {challenges = [], quiz} = this.getPhaseContent();
+        const {challenge, friend, keys, mode, step} = this.state;
+        const {challenges = [], quiz, shareQuestion} = this.getPhaseContent();
         const {steps} = this.props.lesson.material;
         const cover = this.getCover();
-        const isPlay = mode === 'play';
+        const isPlay = !!this.getGame();
         const showQuiz = this.hasQuiz();
+        const showGallery = mode === 'gallery' && !friend;
         return (
             <div
                 className={styles.shell}
@@ -251,10 +312,16 @@ class LessonShell extends React.Component {
                         onChange={this.handleChallenge}
                     />
                 ) : null}
+                {friend ? (
+                    <FriendBar
+                        work={friend}
+                        onBack={this.handleBackToGallery}
+                    />
+                ) : null}
                 <div
                     className={isPlay ? styles.player : styles.editor}
                     // Keeps focus and taps out of a covered editor. React 16 passes it on as a string.
-                    inert={cover || showQuiz ? '' : null}
+                    inert={cover || showQuiz || showGallery ? '' : null}
                 >{this.props.children}</div>
                 {(isPlay || mode === 'guide' || mode === 'challenge') && keys.length ? (
                     <KeyPad
@@ -267,6 +334,14 @@ class LessonShell extends React.Component {
                     <Quiz
                         api={this.props.api}
                         questions={quiz}
+                    />
+                ) : null}
+                {showGallery ? (
+                    <Gallery
+                        api={this.props.api}
+                        shareQuestion={shareQuestion}
+                        onPlay={this.handlePlayWork}
+                        onShare={this.handleShare}
                     />
                 ) : null}
                 {cover ? <NoticeScreen {...cover} /> : null}
