@@ -1,6 +1,7 @@
 /**
  * The quiz of the lesson (S-16): one question at a time. The API checks the answers; the app never
  * gets the right ones. `choice`: tap one. `order`: tap the items in order.
+ * Not used in the lesson now: the class answers together on the projector. Kept for later.
  */
 import PropTypes from 'prop-types';
 import React from 'react';

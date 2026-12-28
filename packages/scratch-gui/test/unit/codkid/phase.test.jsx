@@ -9,9 +9,10 @@ import StepGuide, {toLines} from '../../../src/codkid/guide/step-guide.jsx';
 import KeyPad from '../../../src/codkid/phase/key-pad.jsx';
 import LessonShell from '../../../src/codkid/phase/lesson-shell.jsx';
 import getProjectKeys from '../../../src/codkid/phase/project-keys';
-import {shuffledIndexes} from '../../../src/codkid/quiz/quiz.jsx';
+import Quiz, {shuffledIndexes} from '../../../src/codkid/quiz/quiz.jsx';
 import ProjectSwitch from '../../../src/codkid/phase/project-switch';
 import AutoSave, {dataUrlToBlob} from '../../../src/codkid/save/auto-save';
+import ProgressReport from '../../../src/codkid/save/progress-report';
 import StageShare, {takeStagePicture} from '../../../src/codkid/save/stage-share';
 import {keepThumbnails} from '../../../src/codkid/gallery/gallery.jsx';
 
@@ -160,7 +161,7 @@ describe('CodKid lesson shell (S-15)', () => {
         api.phase = {...api.phase, mode: 'guide'};
         await settle(wrapper);
         expect(covered()).toBe(false);
-        expect(api.sendProgress.mock.calls).toEqual([[1]]);
+        expect(api.sendProgress.mock.calls).toEqual([[0], [1]]);
         expect(wrapper.text()).toContain('Step 2 of 2');
         expect(wrapper.find('#editor').getDOMNode()).toBe(editorNode);
         expect(editorNode.parentNode.hasAttribute('inert')).toBe(false);
@@ -236,6 +237,119 @@ describe('CodKid lesson shell (S-15)', () => {
     });
 });
 
+describe('CodKid step progress for the teacher (O-12)', () => {
+    let wrapper;
+    const offline = () => Promise.reject(new StudentApiError('offline', 0));
+    const mountLesson = async (api, bundle = lesson) => {
+        setEditor(makeEditor());
+        wrapper = mount(
+            <LessonShell
+                api={api}
+                lesson={bundle}
+                pollMs={5}
+                retryMs={5}
+                onLessonChange={jest.fn()}
+                onSessionEnd={jest.fn()}
+            ><div /></LessonShell>
+        );
+        await settle(wrapper);
+    };
+    const steps = api => api.sendProgress.mock.calls.map(([step]) => step);
+
+    afterEach(() => {
+        if (wrapper) wrapper.unmount();
+        wrapper = null;
+        setEditor(null);
+    });
+
+    test('once after the login, then every step, forward and back', async () => {
+        const api = makeApi();
+        await mountLesson(api);
+        expect(steps(api)).toEqual([0]);
+        for (const button of ['Next', 'Next', 'Back']) {
+            click(wrapper, button);
+            await settle(wrapper, 10);
+        }
+        expect(steps(api)).toEqual([0, 1, 2, 1]);
+    });
+
+    test('a step that changes without the buttons', async () => {
+        const api = makeApi({mode: 'lock'});
+        await mountLesson(api);
+        wrapper.setState({step: 2});
+        await settle(wrapper, 10);
+        expect(steps(api)).toEqual([0, 2]);
+    });
+
+    test('goes on at the step the API knows, never back to 0', async () => {
+        const api = makeApi();
+        await mountLesson(api, {...lesson, stepIndex: 1});
+        expect(wrapper.text()).toContain('Step 2 of 2');
+        expect(steps(api)).toEqual([1]);
+        wrapper.unmount();
+        await mountLesson(makeApi(), {...lesson, stepIndex: 9}); // the lesson got shorter
+        expect(wrapper.text()).toContain('Well done!');
+    });
+
+    test('again after a lost connection, and when the same lesson is started again', async () => {
+        const api = makeApi({lessonStartedAt: 'monday'});
+        await mountLesson(api);
+        const {phase} = api;
+        api.phase = new StudentApiError('offline', 0);
+        await settle(wrapper);
+        expect(steps(api)).toEqual([0]);
+        api.phase = phase;
+        await settle(wrapper);
+        expect(steps(api)).toEqual([0, 0]);
+        api.phase = {...phase, lessonStartedAt: 'tuesday'};
+        await settle(wrapper);
+        expect(steps(api)).toEqual([0, 0, 0]);
+    });
+
+    test('tries again until it works, with the newest step', async () => {
+        let step = 1;
+        const api = {sendProgress: jest.fn(offline)};
+        const report = new ProgressReport({api, getStep: () => step, retryMs: 5});
+        report.send();
+        await new Promise(resolve => setTimeout(resolve, 2));
+        step = 2;
+        api.sendProgress.mockImplementation(() => Promise.resolve(null));
+        await new Promise(resolve => setTimeout(resolve, 50));
+        expect(steps(api)).toEqual([1, 2]);
+        report.stop();
+    });
+
+    test('one request at a time, so the last step wins', async () => {
+        let step = 1;
+        const answers = [];
+        const api = {sendProgress: jest.fn(() => new Promise(resolve => answers.push(resolve)))};
+        const report = new ProgressReport({api, getStep: () => step});
+        report.send();
+        step = 2;
+        report.send();
+        step = 3;
+        report.send();
+        expect(steps(api)).toEqual([1]);
+        answers[0](null);
+        await new Promise(resolve => setTimeout(resolve, 5));
+        expect(steps(api)).toEqual([1, 3]);
+        report.stop();
+    });
+
+    test('does not repeat what can not work, and nothing after stop', async () => {
+        const ended = {sendProgress: jest.fn(() => Promise.reject(new StudentApiError('unauthorized', 401)))};
+        const report = new ProgressReport({api: ended, getStep: () => 1, retryMs: 5});
+        report.send();
+        const lost = {sendProgress: jest.fn(offline)};
+        const stopped = new ProgressReport({api: lost, getStep: () => 1, retryMs: 5});
+        stopped.send();
+        stopped.stop();
+        await new Promise(resolve => setTimeout(resolve, 50));
+        expect(ended.sendProgress).toHaveBeenCalledTimes(1);
+        expect(lost.sendProgress).toHaveBeenCalledTimes(1);
+    });
+});
+
 describe('CodKid lesson content modes (S-15, S-16, S-17)', () => {
     let wrapper;
     const mountMode = async (phase, api = makeApi(phase)) => {
@@ -253,8 +367,6 @@ describe('CodKid lesson content modes (S-15, S-16, S-17)', () => {
         return api;
     };
     const tap = index => wrapper.find(`button[data-index=${index}]`).simulate('click');
-    const result = () => wrapper.find('[data-result]').first()
-        .prop('data-result');
     const isInert = () => wrapper.find('#editor').getDOMNode()
         .parentNode.hasAttribute('inert');
 
@@ -269,47 +381,12 @@ describe('CodKid lesson content modes (S-15, S-16, S-17)', () => {
         expect(wrapper.text()).toContain('Wait for your teacher.');
     });
 
-    test('quiz: wrong, right, then the order question, then done', async () => {
-        const api = await mountMode({mode: 'quiz', phaseIndex: 0});
-        expect(isInert()).toBe(true);
-        expect(wrapper.text()).toContain('No.1 of 2');
-        tap(1);
+    test('lock: the big screen, except in the break', async () => {
+        const api = await mountMode({mode: 'lock', phaseName: 'Understand'});
+        expect(wrapper.text()).toBe('Look at the big screen.');
+        api.phase = {...api.phase, phaseName: 'Break'};
         await settle(wrapper);
-        expect(result()).toBe('wrong');
-        tap(0);
-        await settle(wrapper);
-        expect(result()).toBe('right');
-        click(wrapper, 'Next');
-
-        expect(wrapper.text()).toContain('Tap them in order.');
-        tap(1);
-        tap(1); // take it back
-        [0, 1, 2].forEach(tap);
-        await settle(wrapper);
-        // Indexes of the lesson bundle, whatever the order on the screen was.
-        expect(api.answerQuiz).toHaveBeenLastCalledWith(1, [0, 1, 2]);
-        expect(result()).toBe('right');
-        click(wrapper, 'Next');
-        expect(wrapper.text()).toContain('All done!');
-    });
-
-    test('quiz: an answer that was not sent can be given again', async () => {
-        const api = makeApi({mode: 'quiz', phaseIndex: 0});
-        api.answerQuiz.mockImplementationOnce(() => Promise.reject(new StudentApiError('offline', 0)));
-        await mountMode(null, api);
-        tap(0);
-        await settle(wrapper);
-        expect(result()).toBe('offline');
-        tap(0);
-        await settle(wrapper);
-        expect(result()).toBe('right');
-    });
-
-    test('quiz: goes on after a reload', async () => {
-        const api = makeApi({mode: 'quiz', phaseIndex: 0});
-        api.getQuizAnswers.mockReturnValue(Promise.resolve({answers: [{questionIndex: 0, correct: true}]}));
-        await mountMode(null, api);
-        expect(wrapper.text()).toContain('No.2 of 2');
+        expect(wrapper.text()).toContain('Break time!');
     });
 
     test('play: the game fills the space, also after a resize', async () => {
@@ -330,9 +407,12 @@ describe('CodKid lesson content modes (S-15, S-16, S-17)', () => {
         expect(setProperty).toHaveBeenLastCalledWith('--game-scale', 2);
     });
 
-    test('quiz without questions: look at the teacher', async () => {
-        await mountMode({mode: 'quiz', phaseIndex: 1});
-        expect(wrapper.text()).toContain('Look at your teacher.');
+    test('quiz: the class answers on the projector, so the iPad is locked', async () => {
+        const api = await mountMode({mode: 'quiz', phaseIndex: 0});
+        expect(wrapper.text()).toBe('Look at the big screen.');
+        expect(wrapper.find(Quiz).exists()).toBe(false);
+        expect(isInert()).toBe(true);
+        expect(api.getQuizAnswers).not.toHaveBeenCalled();
     });
 
     test('gallery: stamps, a friend\'s game and back', async () => {
@@ -409,6 +489,67 @@ describe('CodKid lesson content modes (S-15, S-16, S-17)', () => {
         await settle(wrapper);
         expect(wrapper.find('button[data-index=1] svg[data-icon="check"]')).toHaveLength(1);
         expect(wrapper.find('button[data-index=0] svg[data-icon="check"]')).toHaveLength(0);
+    });
+});
+
+describe('CodKid quiz (not in the lesson now)', () => {
+    let wrapper;
+    const mountQuiz = async (api = makeApi()) => {
+        wrapper = mount(
+            <Quiz
+                api={api}
+                questions={lesson.phases[0].quiz}
+            />
+        );
+        await settle(wrapper);
+        return api;
+    };
+    const tap = index => wrapper.find(`button[data-index=${index}]`).simulate('click');
+    const result = () => wrapper.find('[data-result]').first()
+        .prop('data-result');
+
+    afterEach(() => wrapper.unmount());
+
+    test('wrong, right, then the order question, then done', async () => {
+        const api = await mountQuiz();
+        expect(wrapper.text()).toContain('No.1 of 2');
+        tap(1);
+        await settle(wrapper);
+        expect(result()).toBe('wrong');
+        tap(0);
+        await settle(wrapper);
+        expect(result()).toBe('right');
+        click(wrapper, 'Next');
+
+        expect(wrapper.text()).toContain('Tap them in order.');
+        tap(1);
+        tap(1); // take it back
+        [0, 1, 2].forEach(tap);
+        await settle(wrapper);
+        // Indexes of the lesson bundle, whatever the order on the screen was.
+        expect(api.answerQuiz).toHaveBeenLastCalledWith(1, [0, 1, 2]);
+        expect(result()).toBe('right');
+        click(wrapper, 'Next');
+        expect(wrapper.text()).toContain('All done!');
+    });
+
+    test('an answer that was not sent can be given again', async () => {
+        const api = makeApi();
+        api.answerQuiz.mockImplementationOnce(() => Promise.reject(new StudentApiError('offline', 0)));
+        await mountQuiz(api);
+        tap(0);
+        await settle(wrapper);
+        expect(result()).toBe('offline');
+        tap(0);
+        await settle(wrapper);
+        expect(result()).toBe('right');
+    });
+
+    test('goes on after a reload', async () => {
+        const api = makeApi();
+        api.getQuizAnswers.mockReturnValue(Promise.resolve({answers: [{questionIndex: 0, correct: true}]}));
+        await mountQuiz(api);
+        expect(wrapper.text()).toContain('No.2 of 2');
     });
 });
 

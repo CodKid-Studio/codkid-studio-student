@@ -5,11 +5,11 @@
  *
  *   guide      the editor with the step guide
  *   challenge  the editor with the challenge cards
- *   quiz       the quiz, over the editor
+ *   quiz       a message: the class answers together on the projector (quiz/quiz.jsx is not used)
  *   play       the finished game, without the editor (project-switch.js)
  *   gallery    the class gallery, or a friend's game (project-switch.js)
  *   waiting    a mini-game when the teacher sent one (minigame/), else a message
- *   lock       a message
+ *   lock       a message: the break, or the big screen in any other phase
  */
 import PropTypes from 'prop-types';
 import React from 'react';
@@ -21,8 +21,8 @@ import {getEditor, whenEditorReady} from '../editor/editor-bridge.jsx';
 import Gallery from '../gallery/gallery.jsx';
 import StepGuide from '../guide/step-guide.jsx';
 import MINI_GAMES from '../minigame/mini-games';
-import Quiz from '../quiz/quiz.jsx';
 import AutoSave from '../save/auto-save';
+import ProgressReport from '../save/progress-report';
 import StageShare from '../save/stage-share';
 import NoticeScreen from '../screens/notice-screen.jsx';
 import FriendBar from './friend-bar.jsx';
@@ -53,6 +53,11 @@ const messages = defineMessages({
         id: 'codkid.phase.look',
         defaultMessage: 'Look at your teacher.',
         description: 'Student screen while the teacher talks (CodKid)'
+    },
+    bigScreen: {
+        id: 'codkid.phase.bigScreen',
+        defaultMessage: 'Look at the big screen.',
+        description: 'Student screen while the class answers together (CodKid)'
     },
     breakTime: {
         id: 'codkid.phase.breakTime',
@@ -87,7 +92,8 @@ const messages = defineMessages({
 });
 
 const COVERS = {
-    lock: {icon: 'cup', lines: [messages.breakTime, messages.putDown]}
+    lock: {icon: 'cup', lines: [messages.breakTime, messages.putDown]},
+    quiz: {icon: 'eyes', lines: [messages.bigScreen]}
 };
 
 const SWITCH_IDLE = 'idle';
@@ -106,7 +112,9 @@ class LessonShell extends React.Component {
             mode: null, // from the API; null until the first answer
             paused: false,
             phaseIndex: null,
-            step: 0,
+            phaseName: null,
+            // Where the child was in this lesson, after a reload or a new login.
+            step: Math.min(props.lesson.stepIndex || 0, props.lesson.material.steps.length),
             switching: SWITCH_IDLE
         };
         this.mounted = false;
@@ -117,6 +125,13 @@ class LessonShell extends React.Component {
             materialId: props.lesson.material.id,
             projectSwitch: this.projectSwitch
         });
+        this.progressReport = new ProgressReport({
+            api: props.api,
+            getStep: () => this.state.step,
+            retryMs: props.retryMs
+        });
+        this.isProgressKnown = false; // false: the API may not have the step
+        this.lessonStartedAt = null;
         this.stageShare = new StageShare({api: props.api, getStep: () => this.state.step});
         this.handleBackToGallery = this.handleBackToGallery.bind(this);
         this.handlePlayWork = this.handlePlayWork.bind(this);
@@ -152,7 +167,9 @@ class LessonShell extends React.Component {
         // Save before a game opens. ProjectSwitch does one after the other.
         if (this.state.mode !== prevState.mode) this.saveSoon();
         if (this.getGameKey() !== this.getGameKey(prevState)) this.switchProject();
-        const isHidden = state => !!this.getCover(state) || this.hasQuiz(state) || !!this.getMiniGame(state) ||
+        // Every way to change the step ends here, not only the buttons of the guide.
+        if (this.state.step !== prevState.step) this.progressReport.send();
+        const isHidden = state => !!this.getCover(state) || !!this.getMiniGame(state) ||
             (state.mode === 'gallery' && !state.friend);
         if (isHidden(this.state) && !isHidden(prevState)) this.stopWork();
         if (['keys', 'mode', 'switching'].some(name => this.state[name] !== prevState[name])) {
@@ -164,6 +181,7 @@ class LessonShell extends React.Component {
         this.mounted = false;
         clearTimeout(this.timer);
         this.autoSave.stop();
+        this.progressReport.stop();
         this.stageShare.stop();
         document.removeEventListener('visibilitychange', this.handleVisibility);
         window.removeEventListener('resize', this.fitGame);
@@ -178,9 +196,11 @@ class LessonShell extends React.Component {
                     miniGame: phase.miniGame || null,
                     mode: phase.mode,
                     paused: phase.paused,
-                    phaseIndex: phase.phaseIndex
+                    phaseIndex: phase.phaseIndex,
+                    phaseName: phase.phaseName
                 }));
                 this.updateKeys();
+                this.syncProgress(phase.lessonStartedAt);
             } else {
                 this.props.onLessonChange();
                 return;
@@ -191,6 +211,7 @@ class LessonShell extends React.Component {
                 this.props.onSessionEnd();
                 return;
             }
+            this.isProgressKnown = false;
             if (error.code === 'no_lesson') {
                 this.setState({friend: null, miniGame: null, mode: 'waiting', paused: false});
             }
@@ -199,6 +220,14 @@ class LessonShell extends React.Component {
             // Offline: stay on the current screen and keep asking.
         }
         this.timer = setTimeout(this.poll, this.props.pollMs);
+    }
+    // Report the step after the login, after a lost connection, and when the teacher starts the same
+    // lesson again: the API counts the steps of every start separately.
+    syncProgress (lessonStartedAt) {
+        if (this.isProgressKnown && lessonStartedAt === this.lessonStartedAt) return;
+        this.isProgressKnown = true;
+        this.lessonStartedAt = lessonStartedAt;
+        this.progressReport.send();
     }
     // The game on the screen instead of the editor, as ProjectSwitch wants it, or null.
     getGame ({friend, mode} = this.state) {
@@ -256,7 +285,7 @@ class LessonShell extends React.Component {
         const names = list => list.map(key => key.name).join();
         if (names(keys) !== names(this.state.keys)) this.setState({keys});
     }
-    // What the material has for the current phase: quiz, challenges.
+    // What the material has for the current phase, for example challenges.
     getPhaseContent ({phaseIndex} = this.state) {
         return (this.props.lesson.phases || [])[phaseIndex] || {};
     }
@@ -268,15 +297,16 @@ class LessonShell extends React.Component {
     }
     // What covers the editor, as NoticeScreen props, or null.
     getCover (state = this.state) {
-        const {editorReady, mode, paused, switching} = state;
+        const {editorReady, mode, paused, phaseName, switching} = state;
         if (paused) return {icon: 'eyes', lines: [messages.look]};
         if (this.getMiniGame(state)) return null;
         if (mode === 'waiting') {
             const {title} = this.props.lesson.material;
             return {lines: [{...messages.mission, values: {title}}, messages.wait]};
         }
+        // Only the break is a break: Understand can be locked too.
+        if (mode === 'lock' && phaseName && phaseName !== 'Break') return COVERS.quiz;
         if (COVERS[mode]) return COVERS[mode];
-        if (mode === 'quiz' && !this.hasQuiz(state)) return {icon: 'eyes', lines: [messages.look]};
         if (!mode || !editorReady) return {lines: [messages.opening]};
         if (switching === SWITCH_BUSY) {
             if (this.getGame(state)) return {lines: [messages.openingGame]};
@@ -291,10 +321,6 @@ class LessonShell extends React.Component {
     // The component of the mini-game on the screen, or null.
     getMiniGame ({miniGame, mode} = this.state) {
         return (mode === 'waiting' && miniGame && MINI_GAMES[miniGame.type]) || null;
-    }
-    hasQuiz (state = this.state) {
-        const {quiz} = this.getPhaseContent(state);
-        return state.mode === 'quiz' && !!quiz && quiz.length > 0;
     }
     handleChallenge (challenge) {
         this.setState({challenge});
@@ -323,18 +349,15 @@ class LessonShell extends React.Component {
         this.autoSave.save().catch(() => {}); // it tries again by itself
     }
     handleStep (step) {
-        this.setState({step});
-        // For the teacher's overview. The next step sends the number again, so a miss does not matter.
-        this.props.api.sendProgress(step).catch(() => {});
+        this.setState({step}); // componentDidUpdate reports it
     }
     render () {
         const {challenge, friend, keys, miniGame, mode, step} = this.state;
-        const {challenges = [], quiz, shareQuestion} = this.getPhaseContent();
+        const {challenges = [], shareQuestion} = this.getPhaseContent();
         const {steps} = this.props.lesson.material;
         const cover = this.getCover();
         const MiniGame = this.getMiniGame();
         const isPlay = !!this.getGame();
-        const showQuiz = this.hasQuiz();
         const showGallery = mode === 'gallery' && !friend;
         return (
             <div
@@ -365,7 +388,7 @@ class LessonShell extends React.Component {
                     className={isPlay ? styles.player : styles.editor}
                     ref={this.setBox}
                     // Keeps focus and taps out of a covered editor. React 16 passes it on as a string.
-                    inert={cover || MiniGame || showQuiz || showGallery ? '' : null}
+                    inert={cover || MiniGame || showGallery ? '' : null}
                 >{this.props.children}</div>
                 {(isPlay || mode === 'guide' || mode === 'challenge') && keys.length ? (
                     <KeyPad
@@ -378,12 +401,6 @@ class LessonShell extends React.Component {
                     <MiniGame
                         data={miniGame.data}
                         key={miniGame.id}
-                    />
-                ) : null}
-                {showQuiz ? (
-                    <Quiz
-                        api={this.props.api}
-                        questions={quiz}
                     />
                 ) : null}
                 {showGallery ? (
@@ -406,7 +423,8 @@ LessonShell.propTypes = {
     lesson: PropTypes.object.isRequired, // the body of GET /student/lesson
     onLessonChange: PropTypes.func.isRequired, // the teacher started another material
     onSessionEnd: PropTypes.func.isRequired, // the API no longer accepts the session
-    pollMs: PropTypes.number
+    pollMs: PropTypes.number,
+    retryMs: PropTypes.number // see ProgressReport
 };
 
 LessonShell.defaultProps = {

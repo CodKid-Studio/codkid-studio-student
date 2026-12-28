@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: CodKid Studio — Student API
-  version: 1.4.0
+  version: 1.5.0
   description: |
     The only interface between the student app (AGPL, separate repository) and the platform.
     The student app must not import code from the platform; it uses these HTTP endpoints only.
@@ -179,7 +179,9 @@ components:
         mode: { $ref: '#/components/schemas/StudentMode' }
         quiz:
           type: array
-          description: Empty unless `mode` is `quiz`.
+          description: |
+            Empty unless `mode` is `quiz`. Lessons now show the quiz on the projector: `mode` is
+            `lock` in Understand and nothing is sent here.
           items: { $ref: '#/components/schemas/QuizQuestion' }
         challenges:
           type: array
@@ -327,6 +329,7 @@ paths:
                     sampleUrl,
                     phases,
                     latestSave,
+                    stepIndex,
                   ]
                 properties:
                   material:
@@ -361,6 +364,12 @@ paths:
                         properties:
                           url: { type: string, format: uri }
                           savedAt: { type: string, format: date-time }
+                  stepIndex:
+                    type: integer
+                    minimum: 0
+                    description: |
+                      Number of finished steps in this start of the lesson, as last sent with
+                      `PUT /student/progress` (0 when nothing was sent). Go on from this step.
         '401': { $ref: '#/components/responses/Error' }
         '404':
           description: '`no_lesson` — the teacher has not started a lesson in this class'
@@ -486,7 +495,9 @@ paths:
   /student/progress:
     put:
       summary: Step progress (O-12)
-      description: Send it when the student finishes a step or goes back.
+      description: |
+        Send the current number every time it changes: next, back, or any other way. Send it once
+        after the login and after a lost connection too. Try again when it fails.
       security: [{ studentToken: [] }]
       requestBody:
         required: true

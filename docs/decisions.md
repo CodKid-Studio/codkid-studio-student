@@ -14,17 +14,20 @@ Each one is the simplest option that fits the demo flow. The user can change any
 | ST-07 | Can a save reach the wrong material? | The app checks the running material before every save. | The save endpoint takes no material id. |
 | ST-08 | Which words can a title have? | Two lists of 8 words in the app. | The word lists of M-09 are not in the API yet. |
 | ST-09 | Which sprites, backdrops and sounds can be added? | Cordy, a white backdrop and one sound. | The library API (S-14, M-10) does not exist yet. |
-| ST-10 | Can a quiz answer be changed? | Wrong answers can be tried again. A right answer ends the question. | The API replaces the old answer. |
+| ST-10 | Can a quiz answer be changed? | Wrong answers can be tried again. A right answer ends the question. | The API replaces the old answer. Not in use now, see ST-21. |
 | ST-11 | Is the upstream menu bar shown? | Only to WebDriver, for the upstream integration tests. Students get the CodKid bar. | It has the upstream logo and menus that students do not need. |
 | ST-12 | How do seat students log in? | Like any student: the API's first name is "Seat 1" to "Seat 10". The app sorts by number. | No special case, so personal accounts work the same way later. |
 | ST-13 | What is put on Cloudflare Pages? | Only the student app page, built by `codkid/build-pages.sh`. | The full upstream build has files that are too big, and pages with upstream names. |
 | ST-14 | Which images does the picture login use? | 16 own drawings in Cordy's style, `codkid-assets/login-pictures/<id>.svg`. The ids do not change. | Emoji look different on every device. Old login cards keep working. |
 | ST-15 | Which fonts do we use? | Fredoka for titles, Quicksand for text (both SIL OFL 1.1), in `codkid-assets/fonts/`. | Close to the worksheets, free to embed. Set once in `src/codkid/brand/theme.css`. |
 | ST-16 | What stays as upstream in the restyle? | Block colours, block text and the editor's own panels; they get only the teal frame. | Colours are part of reading code. Small upstream changes. |
-| ST-17 | What does the teacher see of a student's screen (O-18)? | A 480x360 JPEG of the stage (about 10 KB) and the step number, every 10 seconds. During a quiz it is the stage below the quiz. Nothing is sent before the lesson is open, or when the app is not on screen. | "Latest only; nothing else from the device." |
+| ST-17 | What does the teacher see of a student's screen (O-18)? | A 480x360 JPEG of the stage (about 10 KB) and the step number, every 10 seconds. Nothing is sent before the lesson is open, or when the app is not on screen. | "Latest only; nothing else from the device." |
 | ST-18 | What can a teacher do in the `#view=` page (O-18)? | Look, run the game and even move blocks, but nothing is saved or sent. A reload shows the login: open the link again. | The token is taken out of the address and is not stored. |
 | ST-19 | How does a child play "Paint the Grid" (M-14)? | `be-a-computer`: tap the cells, then Check. The other modes: tap commands, then Run; the pen shows each step. Wrong tries are free. | Like the paper worksheet, and a finger is enough. |
 | ST-20 | Where do mini-game results go? | Nowhere: the score is only on the child's screen. | The API has no place for them; the teacher sees the winner in the room. |
+| ST-21 | What is on the iPad in Understand? | The lock screen: "Look at the big screen." The quiz component stays in the code, unused. | The class answers together on the projector (user, 28 Dec). |
+| ST-22 | When is the step sent to the teacher (O-12)? | On every change of the step, once after the login, after a lost connection, and when the lesson is started again. A failed report is tried again after 2 to 15 seconds. | The teacher sees the real step. |
+| ST-23 | Which step is open after a new login? | The step the API knows (`stepIndex`, contract 1.5.0). | Else the first report would set the child back to step 1. |
 
 ## Known gaps
 
